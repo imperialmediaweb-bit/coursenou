@@ -1,0 +1,13 @@
+{
+  "name": "coursbit",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "postinstall": "cd backend && npm install && cd ../frontend && npm install",
+    "build": "cd frontend && npm run build && cd ../backend && npx prisma generate && PUPPETEER_SKIP_DOWNLOAD=true npm run build",
+    "start": "cd backend && npx prisma db push --accept-data-loss && node dist/index.js"
+  }
+}
