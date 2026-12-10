@@ -63,10 +63,15 @@ export default function Settings() {
     }
     try {
       setSavingPassword(true);
-      await api.put('/users/password', {
+      const res = await api.put('/users/password', {
         currentPassword,
         newPassword,
       });
+      // Changing the password ends every older session, this tab's included;
+      // the server hands back a fresh token so this tab stays signed in.
+      if (res.data?.accessToken) {
+        localStorage.setItem('accessToken', res.data.accessToken);
+      }
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');

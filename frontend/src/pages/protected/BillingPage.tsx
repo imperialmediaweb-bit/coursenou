@@ -3,6 +3,7 @@ import { useAuthStore } from '../../store/authStore';
 import api from '../../services/api';
 import { Invoice } from '../../types';
 import toast from 'react-hot-toast';
+import { apiError } from '../../utils/apiError';
 
 const PLANS = [
   {
@@ -26,6 +27,19 @@ export default function BillingPage() {
   const { user, fetchUser } = useAuthStore();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [checking, setChecking] = useState(false);
+  const [startingPlan, setStartingPlan] = useState<string | null>(null);
+
+  const startCheckout = async (planId: string) => {
+    setStartingPlan(planId);
+    try {
+      const res = await api.post('/stripe/create-checkout', { plan: planId });
+      if (!res.data?.url) throw new Error('no url');
+      window.location.href = res.data.url;
+    } catch (err) {
+      toast.error(apiError(err, 'Could not start checkout. Please try again.'));
+      setStartingPlan(null);
+    }
+  };
   const isPaid = user?.plan === 'monthly' || user?.plan === 'yearly';
 
   const fetchInvoices = async () => {
@@ -168,8 +182,12 @@ export default function BillingPage() {
                       </li>
                     ))}
                   </ul>
-                  <button className="w-full py-2.5 bg-accent text-white text-sm font-sans font-semibold rounded-xl hover:bg-accent-glow transition-colors">
-                    Upgrade to {plan.name}
+                  <button
+                    onClick={() => startCheckout(plan.id)}
+                    disabled={startingPlan !== null}
+                    className="w-full py-2.5 bg-accent text-white text-sm font-sans font-semibold rounded-xl hover:bg-accent-glow transition-colors disabled:opacity-60"
+                  >
+                    {startingPlan === plan.id ? 'Redirecting…' : `Upgrade to ${plan.name}`}
                   </button>
                 </div>
               ))}

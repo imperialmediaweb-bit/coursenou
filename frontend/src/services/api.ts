@@ -73,7 +73,14 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // A 401 from login, register or reset means wrong credentials, not an
+    // expired session: refreshing and reloading would wipe the form and hide
+    // the message the user needs to see.
+    const isAuthCall = /\/auth\/(login|register|demo|forgot-password|reset-password)/.test(
+      originalRequest?.url || ''
+    );
+
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthCall) {
       originalRequest._retry = true;
 
       try {

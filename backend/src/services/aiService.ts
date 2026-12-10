@@ -28,7 +28,7 @@ export interface UsageContext {
 }
 
 /** Which shape of demo content to emit when no provider is reachable. */
-type DemoKind = 'lesson';
+type DemoKind = 'lesson' | 'chat';
 
 interface TopicResult {
   title: string;
@@ -204,6 +204,11 @@ class AIService {
 
   private generateDemoContent(prompt: string, demoKind?: DemoKind): string {
     if (demoKind === 'lesson') return this.demoLesson(prompt);
+    // The keyword matching below is for course material; a chat prompt carries
+    // the course text, so it would come back as lesson JSON in the chat window.
+    if (demoKind === 'chat') {
+      return 'The AI tutor cannot answer right now. Please try again in a few minutes.';
+    }
 
     // Check what kind of content is requested based on prompt keywords
     if (prompt.includes('flashcards') || prompt.includes('Flashcard')) {
@@ -532,7 +537,7 @@ Student question: ${message}
 
 Provide a clear, helpful response. If the question is unrelated to the course, politely redirect to course topics.`;
 
-    return this.generate(provider, prompt, undefined, usage);
+    return this.generate(provider, prompt, 'chat', usage);
   }
 }
 

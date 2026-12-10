@@ -79,12 +79,23 @@ export default function QuizPage() {
       setPassed(result.passed);
       if (result.certificateId) {
         setCertificateId(result.certificateId);
+      } else if (result.passed) {
+        // The quiz does not issue certificates; finishing the course does.
+        // If that already happened, offer the link here too.
+        api
+          .get('/certificates')
+          .then((r) => {
+            const list: { id?: string; _id?: string; courseId?: string }[] = r.data?.data || [];
+            const mine = list.find((c) => c.courseId === id);
+            if (mine) setCertificateId(String(mine.id || mine._id));
+          })
+          .catch(() => {});
       }
       setSubmitted(true);
       if (result.passed) {
         fireCelebration();
       }
-      api.post('/gamification/xp', { action: res.data.passed ? 'QUIZ_PASSED' : 'QUIZ_FAILED' }).catch(() => {});
+      api.post('/gamification/xp', { action: result.passed ? 'QUIZ_PASSED' : 'QUIZ_FAILED' }).catch(() => {});
     } catch {
       toast.error('Failed to submit quiz');
     } finally {

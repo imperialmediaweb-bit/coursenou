@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { HiCheck, HiXMark } from 'react-icons/hi2';
+import { useAuthStore } from '../../store/authStore';
 
 const plans = [
   {
@@ -66,6 +67,7 @@ const comparisonFeatures = [
 ];
 
 export default function Pricing() {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   return (
     <div className="min-h-screen bg-base py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -135,7 +137,15 @@ export default function Pricing() {
                 ))}
               </ul>
               <Link
-                to="/register"
+                to={
+                  // Signed-in visitors already have an account; send them to
+                  // where the plan is actually bought.
+                  isAuthenticated
+                    ? plan.name === 'Free'
+                      ? '/dashboard'
+                      : '/billing'
+                    : '/register'
+                }
                 className={`block w-full text-center py-3 rounded-lg font-semibold transition-colors ${
                   plan.badge
                     ? 'bg-accent text-white hover:bg-accent-glow'

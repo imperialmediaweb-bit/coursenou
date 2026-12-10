@@ -39,6 +39,7 @@ export default function CourseView() {
   const [expandedTopics, setExpandedTopics] = useState<Set<number>>(new Set([0]));
   const [visitedSubtopics, setVisitedSubtopics] = useState<Set<string>>(new Set());
   const [completing, setCompleting] = useState(false);
+  const [certificateId, setCertificateId] = useState<string | null>(null);
 
   // Chat
   const [chatOpen, setChatOpen] = useState(false);
@@ -287,6 +288,20 @@ export default function CourseView() {
   }, [navigateSubtopic]);
 
   const isFirst = currentTopic === 0 && currentSubtopic === 0;
+  // The certificate is the reward for finishing, so a completed course links
+  // to it; otherwise it is only reachable from the email.
+  useEffect(() => {
+    if (!course?.isCompleted || certificateId) return;
+    api
+      .get('/certificates')
+      .then((res) => {
+        const list: { id?: string; _id?: string; courseId?: string }[] = res.data?.data || [];
+        const mine = list.find((c) => c.courseId === id);
+        if (mine) setCertificateId(String(mine.id || mine._id));
+      })
+      .catch(() => {});
+  }, [course?.isCompleted, certificateId, id]);
+
   const isLast =
     course &&
     currentTopic === course.topics.length - 1 &&
@@ -295,7 +310,9 @@ export default function CourseView() {
   const handleComplete = async () => {
     try {
       setCompleting(true);
-      await api.post(`/courses/${id}/complete`);
+      const res = await api.post(`/courses/${id}/complete`);
+      const certId = res.data?.data?.certificate?.id;
+      if (certId) setCertificateId(String(certId));
       setCourse((prev) => (prev ? { ...prev, isCompleted: true } : null));
       toast.success('Course marked as complete!');
       fireCelebration();
@@ -373,8 +390,12 @@ export default function CourseView() {
       return;
     }
     const shareUrl = `${window.location.origin}/card/${course.shareToken}`;
-    navigator.clipboard.writeText(shareUrl);
-    toast.success('Share link copied to clipboard!');
+    // The clipboard is refused on plain HTTP and when the page lacks focus;
+    // the link is still the thing the user came for, so show it instead.
+    Promise.resolve()
+      .then(() => navigator.clipboard.writeText(shareUrl))
+      .then(() => toast.success('Share link copied to clipboard!'))
+      .catch(() => window.prompt('Copy this share link:', shareUrl));
   };
 
   const handleChatSend = async () => {
@@ -765,6 +786,14 @@ export default function CourseView() {
                 <span className="flex items-center gap-2 text-green-600 text-sm font-medium">
                   <HiOutlineCheckCircle className="h-5 w-5" />
                   Completed
+                  {certificateId && (
+                    <Link
+                      to={`/certificate/${certificateId}`}
+                      className="ml-3 px-3 py-1.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+                    >
+                      View Certificate
+                    </Link>
+                  )}
                 </span>
               ) : null}
               <button
