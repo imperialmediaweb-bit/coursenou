@@ -49,7 +49,7 @@ const AdminInvoices = () => {
     return (
       <span
         className={`px-2 py-1 rounded-full text-xs font-medium ${
-          plan === 'yearly' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'
+          plan === 'yearly' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'
         }`}
       >
         {plan}
@@ -74,7 +74,7 @@ const AdminInvoices = () => {
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600" />
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-orange-600" />
           </div>
         ) : (
           <div className="overflow-x-auto">

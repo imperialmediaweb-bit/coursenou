@@ -72,7 +72,7 @@ const AdminBlogEditor = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600" />
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600" />
       </div>
     );
   }
@@ -111,7 +111,7 @@ const AdminBlogEditor = () => {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-5 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+            className="px-5 py-2 bg-orange-600 text-white text-sm font-medium rounded-lg hover:bg-orange-700 disabled:opacity-50 transition-colors"
           >
             {saving ? 'Saving...' : 'Save'}
           </button>
@@ -143,7 +143,7 @@ const AdminBlogEditor = () => {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Blog post title"
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
               />
             </div>
 
@@ -154,7 +154,7 @@ const AdminBlogEditor = () => {
                 value={coverImage}
                 onChange={(e) => setCoverImage(e.target.value)}
                 placeholder="https://example.com/image.jpg"
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
               />
             </div>
 
@@ -165,7 +165,7 @@ const AdminBlogEditor = () => {
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="Write your blog content here (HTML supported)..."
                 rows={20}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-mono text-sm"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none font-mono text-sm"
               />
             </div>
 
@@ -175,7 +175,7 @@ const AdminBlogEditor = () => {
                 id="published"
                 checked={published}
                 onChange={(e) => setPublished(e.target.checked)}
-                className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+                className="h-4 w-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500"
               />
               <label htmlFor="published" className="text-sm font-medium text-gray-700">
                 Published

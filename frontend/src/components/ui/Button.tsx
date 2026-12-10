@@ -32,7 +32,7 @@ export default function Button({
   };
 
   const variantClasses = {
-    primary: 'bg-accent text-white hover:bg-accent-glow shadow-[0_0_24px_rgba(108,71,255,0.25)] hover:shadow-[0_0_32px_rgba(108,71,255,0.4)]',
+    primary: 'bg-accent text-white hover:bg-accent-glow shadow-[0_0_24px_rgba(255,90,31,0.25)] hover:shadow-[0_0_32px_rgba(255,90,31,0.4)]',
     ghost: 'bg-transparent text-prose border border-border hover:border-accent/50 hover:text-white',
     white: 'bg-white text-base hover:bg-white/90 shadow-[0_0_24px_rgba(240,240,255,0.15)]',
   };

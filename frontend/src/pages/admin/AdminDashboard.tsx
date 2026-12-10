@@ -48,7 +48,7 @@ const AdminDashboard = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600" />
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600" />
       </div>
     );
   }
@@ -81,8 +81,8 @@ const AdminDashboard = () => {
       label: 'Total Courses',
       value: stats.totalCourses.toLocaleString(),
       icon: HiAcademicCap,
-      bg: 'bg-purple-50',
-      iconColor: 'text-purple-600',
+      bg: 'bg-orange-50',
+      iconColor: 'text-orange-600',
     },
     {
       label: 'MRR',
@@ -155,8 +155,8 @@ const AdminDashboard = () => {
             <AreaChart data={stats.monthlyRevenue}>
               <defs>
                 <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#FF5A1F" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#FF5A1F" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -181,7 +181,7 @@ const AdminDashboard = () => {
               <Area
                 type="monotone"
                 dataKey="amount"
-                stroke="#6366f1"
+                stroke="#FF5A1F"
                 strokeWidth={2}
                 fill="url(#revenueGradient)"
               />
@@ -214,7 +214,7 @@ const AdminDashboard = () => {
                   boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
                 }}
               />
-              <Bar dataKey="count" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="count" fill="#FF7A45" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

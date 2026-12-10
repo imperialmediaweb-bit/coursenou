@@ -59,14 +59,14 @@ export default function CertificatePage() {
 
         {/* Certificate Preview */}
         <div className="bg-surface rounded-xl shadow-lg border-4 border-accent p-2 mb-8">
-          <div className="border-2 border-indigo-200 rounded-lg p-8 sm:p-12">
+          <div className="border-2 border-orange-200 rounded-lg p-8 sm:p-12">
             {/* Gradient Header */}
-            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg p-6 mb-8 text-center">
+            <div className="bg-gradient-to-r from-orange-600 to-orange-600 rounded-lg p-6 mb-8 text-center">
               <HiOutlineAcademicCap className="mx-auto h-12 w-12 text-white mb-2" />
               <h2 className="text-2xl sm:text-3xl font-bold text-white">
                 Certificate of Completion
               </h2>
-              <p className="text-indigo-200 text-sm mt-1">Coursbit</p>
+              <p className="text-orange-200 text-sm mt-1">Coursbit</p>
             </div>
 
             <div className="text-center space-y-6">
@@ -99,8 +99,8 @@ export default function CertificatePage() {
 
             {/* Decorative corners */}
             <div className="flex justify-between mt-8">
-              <div className="w-16 h-0.5 bg-indigo-300" />
-              <div className="w-16 h-0.5 bg-indigo-300" />
+              <div className="w-16 h-0.5 bg-orange-300" />
+              <div className="w-16 h-0.5 bg-orange-300" />
             </div>
           </div>
         </div>

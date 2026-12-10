@@ -54,7 +54,7 @@ const AdminUsers = () => {
     const colors: Record<string, string> = {
       free: 'bg-gray-100 text-gray-700',
       monthly: 'bg-blue-100 text-blue-700',
-      yearly: 'bg-purple-100 text-purple-700',
+      yearly: 'bg-orange-100 text-orange-700',
     };
     return (
       <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[plan] || colors.free}`}>
@@ -86,7 +86,7 @@ const AdminUsers = () => {
           placeholder="Search by name or email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+          className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
         />
       </div>
 
@@ -94,7 +94,7 @@ const AdminUsers = () => {
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600" />
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-orange-600" />
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -123,7 +123,7 @@ const AdminUsers = () => {
                       <div className="flex items-center justify-end gap-2">
                         <Link
                           to={`/admin/users/${user._id}`}
-                          className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                          className="p-1.5 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
                         >
                           <HiEye className="h-4 w-4" />
                         </Link>

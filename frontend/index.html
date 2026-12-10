@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0F1117" />
+    <meta name="theme-color" content="#0E0D0B" />
     <meta name="description" content="Coursbit — type a subject and get a complete course in minutes: written lessons, illustrations, quizzes, certificates, and PDF or PowerPoint export, in 23 languages." />
     <title>CourseBit - AI Course Generator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,7 +21,7 @@
     <style>
       /* Painted before any JS runs, so a slow or failed boot shows the app's
          own dark surface instead of a blank white page. */
-      html, body { margin: 0; background: #0F1117; color: #B4B8CC; }
+      html, body { margin: 0; background: #0E0D0B; color: #CFC8BB; }
       #boot {
         position: fixed; inset: 0; display: flex; flex-direction: column;
         align-items: center; justify-content: center; gap: 20px;
@@ -29,7 +29,7 @@
       }
       #boot .ring {
         width: 38px; height: 38px; border-radius: 50%;
-        border: 3px solid rgba(108, 71, 255, 0.25); border-top-color: #6C47FF;
+        border: 3px solid rgba(255, 90, 31, 0.25); border-top-color: #FF5A1F;
         animation: boot-spin 0.8s linear infinite;
       }
       @keyframes boot-spin { to { transform: rotate(360deg); } }
@@ -37,7 +37,7 @@
       #boot .stuck p { margin: 0 0 1rem; font-size: 14px; line-height: 1.7; }
       #boot .stuck button {
         font: inherit; font-size: 14px; font-weight: 600; color: #fff; cursor: pointer;
-        background: #6C47FF; border: 0; border-radius: 12px; padding: 10px 20px;
+        background: #FF5A1F; border: 0; border-radius: 12px; padding: 10px 20px;
       }
       #boot.is-stuck .ring { display: none; }
       #boot.is-stuck .stuck { display: block; }

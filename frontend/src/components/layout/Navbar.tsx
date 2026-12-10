@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BookMark } from '../home/Art';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import NotificationBell from './NotificationBell';
@@ -22,15 +23,13 @@ const Navbar = () => {
     }`;
 
   return (
-    <nav className="bg-surface border-b border-border sticky top-0 z-50">
+    <nav className="bg-base/90 backdrop-blur-md border-b border-border sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2" onClick={() => setMobileOpen(false)}>
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-accent to-accent-glow flex items-center justify-center">
-              <span className="text-white font-sans font-bold text-xs">C</span>
-            </div>
-            <span className="text-base font-sans font-bold text-white tracking-tight">Coursbit</span>
+            <BookMark className="h-4 w-5" />
+            <span className="font-serif text-[22px] leading-none text-white">Coursbit</span>
           </Link>
 
           {/* Desktop Navigation */}

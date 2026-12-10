@@ -87,7 +87,7 @@ export default function SharedCourse() {
               </span>
               <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                 course.type === 'video'
-                  ? 'bg-purple-100 text-purple-800'
+                  ? 'bg-orange-100 text-orange-800'
                   : 'bg-green-100 text-green-800'
               }`}>
                 {course.type === 'video' ? 'Video' : 'Image'}
@@ -117,7 +117,7 @@ export default function SharedCourse() {
                     }}
                     className={`w-full text-left px-4 py-3 text-sm font-medium border-b border-gray-50 transition-colors ${
                       activeTopicIndex === tIdx
-                        ? 'bg-accent/10 text-accent-glow border-l-4 border-l-indigo-600'
+                        ? 'bg-accent/10 text-accent-glow border-l-4 border-l-orange-600'
                         : 'text-prose hover:bg-base'
                     }`}
                   >

@@ -50,7 +50,7 @@ export default function TemplatesPage() {
     <div className="min-h-screen bg-base py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-2xl font-sans font-bold text-white mb-2">Course Templates</h1>
+          <h1 className="text-2xl font-serif font-semibold text-white mb-2">Course Templates</h1>
           <p className="text-prose text-sm">Start with a pre-built template and customize it with AI.</p>
         </div>
 
@@ -77,7 +77,7 @@ export default function TemplatesPage() {
             <button
               key={template.id}
               onClick={() => navigate(`/create?template=${template.id}`)}
-              className="bg-surface border border-border rounded-2xl p-6 text-left hover:border-accent/40 hover:shadow-[0_0_20px_rgba(108,71,255,0.08)] transition-all group"
+              className="bg-surface border border-border rounded-2xl p-6 text-left hover:border-accent/40 hover:shadow-[0_0_20px_rgba(255,90,31,0.08)] transition-all group"
             >
               <div className="text-3xl mb-3">{template.icon}</div>
               <div className="flex items-center gap-2 mb-2">

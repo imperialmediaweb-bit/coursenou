@@ -1,4 +1,6 @@
 import { useState, FormEvent } from 'react';
+import AuthPanel from '../../components/home/AuthPanel';
+import { BookMark } from '../../components/home/Art';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
@@ -43,62 +45,24 @@ export default function Register() {
 
   return (
     <div className="min-h-screen flex bg-base">
-      {/* Left side — branding panel */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-accent/20 via-base to-accent/10 items-center justify-center p-12">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-accent/15 blur-[140px] rounded-full pointer-events-none" />
-
-        <div className="relative z-10 max-w-md">
-          <div className="flex items-center gap-2.5 mb-10">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-accent-glow flex items-center justify-center">
-              <span className="text-white font-sans font-bold text-lg">C</span>
-            </div>
-            <span className="text-2xl font-sans font-bold text-white tracking-tight">Coursbit</span>
-          </div>
-
-          <h2 className="text-4xl font-sans font-extrabold text-white leading-tight mb-4">
-            Create your{' '}
-            <span className="bg-gradient-to-r from-accent to-accent-glow bg-clip-text text-transparent">
-              free account
-            </span>
-          </h2>
-
-          <p className="text-prose text-base leading-relaxed mb-8">
-            Start generating complete courses in minutes. No credit card required.
-          </p>
-
-          <div className="space-y-4">
-            {[
-              '10 free courses with AI generation',
-              'PDF export & certificates',
-              'AI quizzes in 23 languages',
-              'Export to PDF and PowerPoint',
-            ].map((feature) => (
-              <div key={feature} className="flex items-center gap-3">
-                <div className="w-5 h-5 rounded-full bg-accent/20 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-3 h-3 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <span className="text-sm text-prose">{feature}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+      <AuthPanel
+        kicker="Start free"
+        title={<>Any subject. <br />A real course <em className="italic text-signal">by tonight.</em></>}
+        sub="Create your free account. No credit card required."
+        points={['10 free courses','PDF export','Certificates','AI quizzes','AI tutor','23 languages']}
+      />
 
       {/* Right side — register form */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-8 bg-base">
         <div className="w-full max-w-sm">
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-2 mb-8 justify-center">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-accent-glow flex items-center justify-center">
-              <span className="text-white font-sans font-bold text-sm">C</span>
-            </div>
-            <span className="text-xl font-sans font-bold text-white tracking-tight">Coursbit</span>
+            <BookMark className="h-5 w-6" />
+            <span className="font-serif text-2xl text-white">Coursbit</span>
           </div>
 
           <div className="text-center lg:text-left mb-8">
-            <h1 className="text-2xl font-sans font-bold text-white mb-2">Create your account</h1>
+            <h1 className="mb-2 font-serif text-[34px] font-medium leading-tight text-white">Create your account</h1>
             <p className="text-prose text-sm">
               Start generating courses with AI for free
             </p>
@@ -170,7 +134,7 @@ export default function Register() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-accent text-white font-sans font-semibold text-sm rounded-xl hover:bg-accent-glow transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_20px_rgba(108,71,255,0.25)] hover:shadow-[0_0_28px_rgba(108,71,255,0.4)]"
+              className="w-full py-3 bg-accent text-white font-sans font-semibold text-sm rounded-xl hover:bg-accent-glow transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_20px_rgba(255,90,31,0.25)] hover:shadow-[0_0_28px_rgba(255,90,31,0.4)]"
             >
               {loading ? (
                 <span className="flex items-center justify-center gap-2">

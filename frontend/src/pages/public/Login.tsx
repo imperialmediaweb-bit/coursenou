@@ -1,4 +1,6 @@
 import { useState, FormEvent } from 'react';
+import AuthPanel from '../../components/home/AuthPanel';
+import { BookMark } from '../../components/home/Art';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
@@ -49,74 +51,24 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex bg-base">
-      {/* Left side — branding panel */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-accent/20 via-base to-accent/10 items-center justify-center p-12">
-        {/* Glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-accent/15 blur-[140px] rounded-full pointer-events-none" />
-
-        <div className="relative z-10 max-w-md">
-          {/* Logo */}
-          <div className="flex items-center gap-2.5 mb-10">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-accent-glow flex items-center justify-center">
-              <span className="text-white font-sans font-bold text-lg">C</span>
-            </div>
-            <span className="text-2xl font-sans font-bold text-white tracking-tight">Coursbit</span>
-          </div>
-
-          <h2 className="text-4xl font-sans font-extrabold text-white leading-tight mb-4">
-            Generate AI courses{' '}
-            <span className="bg-gradient-to-r from-accent to-accent-glow bg-clip-text text-transparent">
-              in minutes.
-            </span>
-          </h2>
-
-          <p className="text-prose text-base leading-relaxed mb-8">
-            Type a subject and get a complete course — written lessons, illustrations, quizzes and a certificate.
-          </p>
-
-          {/* Feature pills */}
-          <div className="flex flex-wrap gap-2">
-            {['AI Generation', 'Quizzes', 'Certificates', 'PDF Export', '23 Languages', 'Audio'].map((f) => (
-              <span
-                key={f}
-                className="px-3 py-1.5 bg-surface border border-border rounded-full text-xs font-sans text-prose"
-              >
-                {f}
-              </span>
-            ))}
-          </div>
-
-          {/* Stats */}
-          <div className="flex items-center gap-8 mt-10 pt-8 border-t border-border/50">
-            <div>
-              <div className="text-2xl font-bold text-white">3</div>
-              <div className="text-xs text-muted font-sans">AI models</div>
-            </div>
-            <div>
-              <div className="text-2xl font-bold text-white">4</div>
-              <div className="text-xs text-muted font-sans">Payment gateways</div>
-            </div>
-            <div>
-              <div className="text-2xl font-bold text-white">23</div>
-              <div className="text-xs text-muted font-sans">Languages</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AuthPanel
+        kicker="Welcome back"
+        title={<>Pick up <em className="italic text-signal">where you left off.</em></>}
+        sub="Your courses, quizzes and certificates are waiting."
+        points={['Written lessons','Quizzes','Flashcards','AI tutor','Certificates','23 languages']}
+      />
 
       {/* Right side — login form */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-8 bg-base">
         <div className="w-full max-w-sm">
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-2 mb-8 justify-center">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-accent-glow flex items-center justify-center">
-              <span className="text-white font-sans font-bold text-sm">C</span>
-            </div>
-            <span className="text-xl font-sans font-bold text-white tracking-tight">Coursbit</span>
+            <BookMark className="h-5 w-6" />
+            <span className="font-serif text-2xl text-white">Coursbit</span>
           </div>
 
           <div className="text-center lg:text-left mb-8">
-            <h1 className="text-2xl font-sans font-bold text-white mb-2">Welcome back</h1>
+            <h1 className="mb-2 font-serif text-[34px] font-medium leading-tight text-white">Welcome back</h1>
             <p className="text-prose text-sm">
               Sign in to continue to your dashboard
             </p>
@@ -195,7 +147,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-accent text-white font-sans font-semibold text-sm rounded-xl hover:bg-accent-glow transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_20px_rgba(108,71,255,0.25)] hover:shadow-[0_0_28px_rgba(108,71,255,0.4)]"
+              className="w-full py-3 bg-accent text-white font-sans font-semibold text-sm rounded-xl hover:bg-accent-glow transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_20px_rgba(255,90,31,0.25)] hover:shadow-[0_0_28px_rgba(255,90,31,0.4)]"
             >
               {loading ? (
                 <span className="flex items-center justify-center gap-2">

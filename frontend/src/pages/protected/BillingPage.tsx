@@ -94,7 +94,7 @@ export default function BillingPage() {
   return (
     <div className="min-h-screen bg-base py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-2xl font-sans font-bold text-white mb-8">Billing</h1>
+        <h1 className="text-2xl font-serif font-semibold text-white mb-8">Billing</h1>
 
         {/* Current Plan */}
         <div className="bg-surface border border-border rounded-2xl p-6 mb-8">
@@ -102,7 +102,7 @@ export default function BillingPage() {
             <div>
               <p className="text-sm text-muted font-sans mb-1">Current Plan</p>
               <div className="flex items-center gap-3">
-                <h2 className="text-xl font-sans font-bold text-white capitalize">{user?.plan || 'Free'}</h2>
+                <h2 className="text-xl font-serif font-semibold text-white capitalize">{user?.plan || 'Free'}</h2>
                 {isPaid && (
                   <span className="px-2.5 py-0.5 bg-accent/20 text-accent text-xs font-sans font-semibold rounded-full">
                     Active

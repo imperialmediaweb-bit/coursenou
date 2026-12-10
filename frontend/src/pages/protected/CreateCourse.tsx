@@ -265,7 +265,7 @@ export default function CreateCourse() {
                   max={maxTopics}
                   value={numTopics}
                   onChange={(e) => setNumTopics(Number(e.target.value))}
-                  className="w-full h-2 bg-border rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                  className="w-full h-2 bg-border rounded-lg appearance-none cursor-pointer accent-orange-600"
                 />
                 <div className="flex justify-between text-xs text-muted mt-1">
                   <span>1</span>
@@ -289,7 +289,7 @@ export default function CreateCourse() {
                   className="w-full px-4 py-3 border border-border rounded-lg focus:ring-2 focus:ring-accent/50 focus:border-accent/50 outline-none transition-colors bg-surface text-white"
                 >
                   {LANGUAGES.map((lang) => (
-                    <option key={lang} value={lang} style={{ backgroundColor: '#181B25', color: '#F0F0FF' }}>
+                    <option key={lang} value={lang} style={{ backgroundColor: '#1A1815', color: '#F0F0FF' }}>
                       {lang}
                     </option>
                   ))}
@@ -402,7 +402,7 @@ export default function CreateCourse() {
 
             <button
               onClick={addTopic}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-dashed border-border rounded-lg text-sm text-muted hover:border-indigo-400 hover:text-accent transition-colors mb-6"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-dashed border-border rounded-lg text-sm text-muted hover:border-orange-400 hover:text-accent transition-colors mb-6"
             >
               <HiOutlinePlus className="h-4 w-4" />
               Add Topic
@@ -423,8 +423,8 @@ export default function CreateCourse() {
           <div className="bg-surface rounded-xl shadow-sm border border-border p-12 text-center">
             <div className="mb-8">
               <div className="relative mx-auto w-20 h-20">
-                <div className="absolute inset-0 rounded-full border-4 border-indigo-200" />
-                <div className="absolute inset-0 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
+                <div className="absolute inset-0 rounded-full border-4 border-orange-200" />
+                <div className="absolute inset-0 rounded-full border-4 border-orange-600 border-t-transparent animate-spin" />
                 <HiOutlineSparkles className="absolute inset-0 m-auto h-8 w-8 text-accent" />
               </div>
             </div>

@@ -53,7 +53,7 @@ const AdminBlogs = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600" />
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600" />
       </div>
     );
   }
@@ -67,7 +67,7 @@ const AdminBlogs = () => {
         </div>
         <Link
           to="/admin/blogs/new"
-          className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 bg-orange-600 text-white text-sm font-medium rounded-lg hover:bg-orange-700 transition-colors"
         >
           <HiPlus className="h-4 w-4" />
           New Blog
@@ -105,7 +105,7 @@ const AdminBlogs = () => {
                   </button>
                   <Link
                     to={`/admin/blogs/${blog._id}/edit`}
-                    className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                    className="p-1.5 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
                   >
                     <HiPencilSquare className="h-4 w-4" />
                   </Link>

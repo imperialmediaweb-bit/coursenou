@@ -232,7 +232,7 @@ export default function LessonContent({ content }: { content: string }) {
 
           case 'code':
             return (
-              <pre key={k} className="my-6 rounded-xl bg-[#0B0D14] border border-border p-4 overflow-x-auto">
+              <pre key={k} className="my-6 rounded-xl bg-[#0E0D0B] border border-border p-4 overflow-x-auto">
                 <code className="text-[13px] leading-relaxed text-prose font-mono whitespace-pre">{b.text}</code>
               </pre>
             );

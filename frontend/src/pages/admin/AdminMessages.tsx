@@ -54,7 +54,7 @@ const AdminMessages = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600" />
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600" />
       </div>
     );
   }
@@ -118,9 +118,9 @@ const AdminMessages = () => {
                   </div>
 
                   {msg.replied && msg.replyText && (
-                    <div className="mt-4 p-4 bg-indigo-50 rounded-lg">
-                      <p className="text-sm font-medium text-indigo-700 mb-1">Your Reply:</p>
-                      <p className="text-sm text-indigo-600 whitespace-pre-wrap">{msg.replyText}</p>
+                    <div className="mt-4 p-4 bg-orange-50 rounded-lg">
+                      <p className="text-sm font-medium text-orange-700 mb-1">Your Reply:</p>
+                      <p className="text-sm text-orange-600 whitespace-pre-wrap">{msg.replyText}</p>
                     </div>
                   )}
 
@@ -131,12 +131,12 @@ const AdminMessages = () => {
                         onChange={(e) => setReplyText(e.target.value)}
                         placeholder="Type your reply..."
                         rows={4}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-sm"
                       />
                       <button
                         onClick={() => handleReply(msg._id)}
                         disabled={sending}
-                        className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white text-sm font-medium rounded-lg hover:bg-orange-700 disabled:opacity-50 transition-colors"
                       >
                         <HiPaperAirplane className="h-4 w-4" />
                         {sending ? 'Sending...' : 'Send Reply'}

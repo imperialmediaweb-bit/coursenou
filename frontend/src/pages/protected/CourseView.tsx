@@ -451,7 +451,7 @@ export default function CourseView() {
     return (
       <div className="min-h-screen bg-base flex items-center justify-center px-4">
         <div className="bg-surface border border-border rounded-2xl p-8 max-w-md w-full text-center">
-          <h2 className="text-lg font-sans font-semibold text-white mb-2">Couldn&apos;t load this course</h2>
+          <h2 className="text-lg font-serif font-semibold text-white mb-2">Couldn&apos;t load this course</h2>
           <p className="text-sm text-prose mb-6">{loadError || 'Course not found'}</p>
           <div className="flex items-center justify-center gap-3">
             <button
@@ -617,18 +617,18 @@ export default function CourseView() {
 
       {/* AI Summary Panel */}
       {summaryOpen && (
-        <div className="bg-accent/10 dark:bg-indigo-900/20 border-b border-indigo-200 dark:border-indigo-800 px-6 py-4">
+        <div className="bg-accent/10 dark:bg-orange-900/20 border-b border-orange-200 dark:border-orange-800 px-6 py-4">
           <div className="max-w-3xl mx-auto">
-            <h3 className="text-sm font-semibold text-accent-glow dark:text-indigo-300 mb-2 flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-accent-glow dark:text-orange-300 mb-2 flex items-center gap-2">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
               AI Course Summary
-              <button onClick={() => setSummaryOpen(false)} className="ml-auto p-1 hover:bg-accent/20 dark:hover:bg-indigo-800 rounded">
+              <button onClick={() => setSummaryOpen(false)} className="ml-auto p-1 hover:bg-accent/20 dark:hover:bg-orange-800 rounded">
                 <HiOutlineX className="h-4 w-4" />
               </button>
             </h3>
             {summaryLoading ? (
               <div className="flex items-center gap-2 text-sm text-accent">
-                <div className="animate-spin h-4 w-4 border-2 border-indigo-600 border-t-transparent rounded-full" />
+                <div className="animate-spin h-4 w-4 border-2 border-orange-600 border-t-transparent rounded-full" />
                 Generating summary...
               </div>
             ) : (
@@ -850,7 +850,7 @@ export default function CourseView() {
         <div className="fixed bottom-24 right-6 w-96 max-w-[calc(100vw-2rem)] bg-surface rounded-xl shadow-2xl border border-border flex flex-col z-40 max-h-[500px]">
           <div className="p-4 border-b border-border bg-accent rounded-t-xl">
             <h3 className="font-semibold text-white">Course Assistant</h3>
-            <p className="text-xs text-indigo-200">Ask questions about this course</p>
+            <p className="text-xs text-orange-200">Ask questions about this course</p>
           </div>
           <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[200px]">
             {chatMessages.length === 0 && (
@@ -895,7 +895,7 @@ export default function CourseView() {
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleChatSend()}
                 placeholder="Type a message..."
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-full text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-accent"
+                className="flex-1 px-4 py-2 border border-gray-300 rounded-full text-sm outline-none focus:ring-2 focus:ring-orange-500 focus:border-accent"
               />
               <button
                 onClick={handleChatSend}

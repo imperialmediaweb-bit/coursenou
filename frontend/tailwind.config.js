@@ -1,3 +1,5 @@
+import colors from 'tailwindcss/colors';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
@@ -6,25 +8,26 @@ export default {
     extend: {
       colors: {
         primary: {
-          50: '#eef2ff',
-          100: '#e0e7ff',
-          200: '#c7d2fe',
-          300: '#a5b4fc',
-          400: '#818cf8',
-          500: '#6366f1',
-          600: '#4f46e5',
-          700: '#4338ca',
-          800: '#3730a3',
-          900: '#312e81',
+          50: '#FFF3EC',
+          100: '#FFE3D3',
+          200: '#FFC5A6',
+          300: '#FF9F70',
+          400: '#FF7A45',
+          500: '#FF5A1F',
+          600: '#E84A12',
+          700: '#C23B0D',
+          800: '#9A3010',
+          900: '#7C2911',
         },
-        base: '#0F1117',
-        surface: '#181B25',
-        border: '#262A36',
-        accent: '#6C47FF',
-        'accent-glow': '#8B6FFF',
-        muted: '#5C6078',
-        prose: '#B4B8CC',
-        white: '#F0F0FF',
+        gray: colors.stone,
+        base: '#0E0D0B',
+        surface: '#1A1815',
+        border: '#2C2924',
+        accent: '#FF5A1F',
+        'accent-glow': '#FF7A45',
+        muted: '#8C857A',
+        prose: '#CFC8BB',
+        white: '#F3EEE4',
         // Homepage editorial palette
         ink: '#0E0D0B',
         'ink-2': '#1A1815',
@@ -35,12 +38,12 @@ export default {
         ash: '#8C857A',
       },
       fontFamily: {
-        display: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['Fraunces', 'Georgia', 'serif'],
         serif: ['Fraunces', 'Georgia', 'serif'],
         grotesk: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
         hand: ['Caveat', 'cursive'],
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
-        sans: ['"DM Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['"Bricolage Grotesque"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
       keyframes: {
         marquee: {
