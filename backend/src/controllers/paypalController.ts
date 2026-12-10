@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
+import { getBaseUrl } from '../utils/baseUrl';
 import prisma from '../utils/prisma';
 import { paymentService } from '../services/paymentService';
 import { priceFor } from '../utils/planLimits';
@@ -85,8 +86,8 @@ export const createSubscription = async (
         custom_id: user.id.toString(),
         application_context: {
           brand_name: process.env.BRAND_NAME || 'Coursbit',
-          return_url: `${process.env.FRONTEND_URL}/billing?paypal=true&plan=${plan}`,
-          cancel_url: `${process.env.FRONTEND_URL}/billing?cancelled=true`,
+          return_url: `${getBaseUrl(req)}/billing?paypal=true&plan=${plan}`,
+          cancel_url: `${getBaseUrl(req)}/billing?cancelled=true`,
           user_action: 'SUBSCRIBE_NOW',
         },
       }),

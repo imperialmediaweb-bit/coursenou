@@ -1,3 +1,4 @@
+import { getBaseUrl } from './baseUrl';
 /**
  * Default text for the legal pages.
  *
@@ -11,7 +12,7 @@
  */
 
 const BRAND = process.env.BRAND_NAME || 'Coursbit';
-const SITE = (process.env.FRONTEND_URL || 'https://coursbit.com').replace(/\/$/, '');
+const SITE = getBaseUrl();
 const CONTACT = process.env.CONTACT_NOTIFY_EMAIL || process.env.SMTP_FROM_EMAIL || `support@${SITE.replace(/^https?:\/\//, '')}`;
 
 export const DEFAULT_LEGAL_PAGES: { slug: string; content: string }[] = [

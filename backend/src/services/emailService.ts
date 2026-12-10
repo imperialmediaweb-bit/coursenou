@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { getBaseUrl } from '../utils/baseUrl';
 
 /**
  * Anything interpolated into an email body can come from a user (their name,
@@ -72,9 +73,7 @@ class EmailService {
    * made password reset impossible whenever FRONTEND_URL was unset.
    */
   private get frontendUrl(): string {
-    const configured = process.env.FRONTEND_URL || process.env.PUBLIC_URL;
-    if (configured) return configured.replace(/\/$/, '');
-    return 'https://coursbit.com';
+    return getBaseUrl();
   }
 
   private baseTemplate(title: string, body: string): string {

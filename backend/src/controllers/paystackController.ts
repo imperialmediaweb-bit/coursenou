@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import crypto from 'crypto';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
+import { getBaseUrl } from '../utils/baseUrl';
 import prisma from '../utils/prisma';
 import { paymentService } from '../services/paymentService';
 import { priceFor } from '../utils/planLimits';
@@ -45,7 +46,7 @@ export const initialize = async (
             userId: req.user!._id.toString(),
             plan,
           },
-          callback_url: `${process.env.FRONTEND_URL}/billing?paystack=true`,
+          callback_url: `${getBaseUrl(req)}/billing?paystack=true`,
         }),
       }
     );

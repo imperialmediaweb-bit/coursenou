@@ -122,5 +122,22 @@ ck "saving a profile with your own address in other capitals is not 'already in 
   "$([ "$(code PUT "/users/profile" "$LT" "{\"email\":\"$(echo "$LEGACY" | tr '[:upper:]' '[:lower:]')\"}")" = "200" ] && echo 1 || echo 0)"
 
 echo
+echo "=== links that leave the app are always absolute ==="
+# Payment return URLs used to interpolate FRONTEND_URL directly, so with it
+# unset Stripe was handed "undefined/billing" and refused to open checkout.
+url_with() {
+  env -u FRONTEND_URL -u PUBLIC_URL -u RAILWAY_PUBLIC_DOMAIN "$@" node -e "
+    console.log(require('$REPO/backend/dist/utils/baseUrl').getBaseUrl());"
+}
+ck "with nothing configured, links still point at a real server" \
+  "$(url_with PORT=4020 | grep -qE '^http://localhost:4020$' && echo 1 || echo 0)" "got $(url_with PORT=4020)"
+ck "never the string 'undefined'" "$(url_with | grep -q undefined && echo 0 || echo 1)"
+ck "Railway's own domain is used when nothing else is set" \
+  "$(url_with RAILWAY_PUBLIC_DOMAIN=shop.up.railway.app | grep -qx 'https://shop.up.railway.app' && echo 1 || echo 0)"
+ck "a configured URL wins, without a trailing slash" \
+  "$(url_with FRONTEND_URL=https://example.com/ RAILWAY_PUBLIC_DOMAIN=x.up.railway.app | grep -qx 'https://example.com' && echo 1 || echo 0)"
+ck "no fallback points at the original author's domain" \
+  "$(grep -rn \"'https://coursbit.com'\" "$REPO/backend/src" | grep -q . && echo 0 || echo 1)"
+echo
 echo "==== VALIDATION: $PASS PASS / $FAIL FAIL ===="
 [ "$FAIL" -eq 0 ]

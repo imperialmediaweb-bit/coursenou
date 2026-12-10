@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import Stripe from 'stripe';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
+import { getBaseUrl } from '../utils/baseUrl';
 import prisma from '../utils/prisma';
 import { paymentService } from '../services/paymentService';
 import { emailService } from '../services/emailService';
@@ -51,8 +52,8 @@ export const createCheckout = async (
     const session = await getStripe().checkout.sessions.create({
       mode: 'subscription',
       line_items: [{ price: priceId, quantity: 1 }],
-      success_url: `${process.env.FRONTEND_URL}/billing?success=true`,
-      cancel_url: `${process.env.FRONTEND_URL}/billing?cancelled=true`,
+      success_url: `${getBaseUrl(req)}/billing?success=true`,
+      cancel_url: `${getBaseUrl(req)}/billing?cancelled=true`,
       customer: user.stripeCustomerId,
       metadata: {
         userId: user.id.toString(),
