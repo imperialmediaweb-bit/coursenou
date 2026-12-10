@@ -38,6 +38,8 @@ export default {
         display: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
         serif: ['Fraunces', 'Georgia', 'serif'],
         grotesk: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+        hand: ['Caveat', 'cursive'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
         sans: ['"DM Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
       keyframes: {

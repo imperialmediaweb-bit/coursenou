@@ -1,10 +1,10 @@
 import { motion, useScroll, useSpring } from 'framer-motion';
 import HomeHero, { HomeNav } from '../components/home/HomeHero';
 import {
-  LanguageRibbon,
   HowItWorks,
   InsideCourse,
   Exports,
+  Languages,
   HomePricing,
   Voices,
   HomeFAQ,
@@ -27,10 +27,10 @@ export default function Landing() {
       <HomeNav />
       <main>
         <HomeHero />
-        <LanguageRibbon />
         <HowItWorks />
         <InsideCourse />
         <Exports />
+        <Languages />
         <HomePricing />
         <Voices />
         <HomeFAQ />
