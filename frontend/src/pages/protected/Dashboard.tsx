@@ -76,7 +76,7 @@ export default function Dashboard() {
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', 'coursebit-courses-export.json');
+      link.setAttribute('download', 'coursbit-courses-export.json');
       document.body.appendChild(link);
       link.click();
       link.remove();

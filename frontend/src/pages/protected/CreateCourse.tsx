@@ -240,7 +240,7 @@ export default function CreateCourse() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g., Introduction to Machine Learning"
-                  className="w-full px-4 py-3 border border-border rounded-lg focus:ring-2 focus:ring-accent/50 focus:border-accent/50 outline-none transition-colors"
+                  className="w-full px-4 py-3 border border-border rounded-lg focus:ring-2 focus:ring-accent/50 focus:border-accent/50 outline-none transition-colors bg-surface text-white"
                 />
               </div>
 
@@ -350,13 +350,13 @@ export default function CreateCourse() {
                       type="text"
                       value={topic.title}
                       onChange={(e) => updateTopicTitle(tIndex, e.target.value)}
-                      className="flex-1 px-3 py-1.5 border border-border rounded-md text-sm focus:ring-2 focus:ring-accent/50 focus:border-accent/50 outline-none"
+                      className="flex-1 px-3 py-1.5 border border-border rounded-md text-sm bg-surface text-white focus:ring-2 focus:ring-accent/50 focus:border-accent/50 outline-none"
                     />
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => moveTopic(tIndex, 'up')}
                         disabled={tIndex === 0}
-                        className="p-1 rounded hover:bg-surface disabled:opacity-30"
+                        className="p-1 rounded text-prose hover:bg-surface disabled:opacity-30"
                         title="Move up"
                       >
                         <HiOutlineChevronUp className="h-4 w-4" />
@@ -364,14 +364,14 @@ export default function CreateCourse() {
                       <button
                         onClick={() => moveTopic(tIndex, 'down')}
                         disabled={tIndex === topics.length - 1}
-                        className="p-1 rounded hover:bg-surface disabled:opacity-30"
+                        className="p-1 rounded text-prose hover:bg-surface disabled:opacity-30"
                         title="Move down"
                       >
                         <HiOutlineChevronDown className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => removeTopic(tIndex)}
-                        className="p-1 rounded hover:bg-red-50 text-red-500"
+                        className="p-1 rounded hover:bg-red-500/10 text-red-500"
                         title="Remove topic"
                       >
                         <HiOutlineTrash className="h-4 w-4" />
