@@ -544,13 +544,13 @@ export function HomeFooter() {
           <Link to="/" className="flex items-center gap-2 font-serif text-2xl text-paper">
             <BookMark className="h-5 w-6" /> Coursbit
           </Link>
-          <nav className="flex flex-wrap gap-x-10 gap-y-3 font-grotesk text-sm">
+          <div className="flex flex-wrap gap-x-10 gap-y-3 font-grotesk text-sm">
             <a href="/#features" className="hover:text-paper">Features</a>
             <a href="/#pricing" className="hover:text-paper">Plans</a>
             <a href="/#languages" className="hover:text-paper">Languages</a>
             <a href="/#inside" className="hover:text-paper">Examples</a>
             <Link to="/blog" className="hover:text-paper">Resources</Link>
-          </nav>
+          </div>
           <div className="flex items-center gap-6">
             {isAuthenticated ? (
               <Link to="/dashboard" className="rounded-md bg-signal px-5 py-2.5 font-grotesk text-sm font-semibold text-ink hover:bg-paper">Dashboard</Link>
@@ -563,14 +563,14 @@ export function HomeFooter() {
           </div>
         </div>
         <div className="flex flex-col gap-3 border-t border-ink-line py-5 font-mono text-[11px] text-paper/45 md:flex-row md:justify-between">
-          <nav className="flex flex-wrap gap-x-6 gap-y-2">
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
             <Link to="/pricing" className="hover:text-paper">Pricing</Link>
             <Link to="/contact" className="hover:text-paper">Contact</Link>
             <Link to="/terms" className="hover:text-paper">Terms</Link>
             <Link to="/privacy" className="hover:text-paper">Privacy</Link>
             <Link to="/refund" className="hover:text-paper">Refunds</Link>
             <Link to="/cancellation" className="hover:text-paper">Cancellation</Link>
-          </nav>
+          </div>
           <p>© {new Date().getFullYear()} Coursbit</p>
         </div>
       </div>

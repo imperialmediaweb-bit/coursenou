@@ -98,8 +98,9 @@ export default function CertificatePage() {
             </div>
 
             {/* Decorative corners */}
-            <div className="flex justify-between mt-8">
+            <div className="flex items-center justify-between mt-6">
               <div className="w-16 h-0.5 bg-orange-300" />
+              <img src="/home/seal.webp" alt="" className="h-20 w-20 object-contain" />
               <div className="w-16 h-0.5 bg-orange-300" />
             </div>
           </div>

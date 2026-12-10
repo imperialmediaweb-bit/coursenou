@@ -54,10 +54,10 @@ export default function BlogList() {
                 to={`/blog/${blog.slug}`}
                 className="bg-surface rounded-xl shadow-sm border border-border overflow-hidden hover:shadow-md transition-shadow group"
               >
-                {blog.coverImage && (
+                {(
                   <div className="aspect-video overflow-hidden">
                     <img
-                      src={blog.coverImage}
+                      src={blog.coverImage || '/home/library.webp'}
                       alt={blog.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />

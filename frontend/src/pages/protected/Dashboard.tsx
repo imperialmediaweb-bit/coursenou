@@ -144,12 +144,14 @@ export default function Dashboard() {
       <div className="max-w-7xl mx-auto">
 
         {/* Welcome Header */}
-        <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
+        <div className="paper-grain relative mb-8 flex min-h-[210px] flex-wrap items-end justify-between gap-4 overflow-hidden rounded-2xl bg-paper p-8">
+          <img src="/home/desk.webp" alt="" className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[55%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_35%)] md:block" />
           <div>
-            <h1 className="text-3xl font-bold font-serif" style={{ color: '#F0F0FF' }}>
+            <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-signal">Your desk</p>
+            <h1 className="mt-2 text-[clamp(1.9rem,3vw,2.6rem)] font-medium font-serif leading-tight" style={{ color: '#0E0D0B' }}>
               Welcome back, {user?.name || 'there'}!
             </h1>
-            <p className="mt-1 font-sans text-sm" style={{ color: '#A8A8C0' }}>
+            <p className="mt-1 font-sans text-sm" style={{ color: '#5C574F' }}>
               Here&apos;s an overview of your learning journey.
             </p>
           </div>
@@ -227,7 +229,7 @@ export default function Dashboard() {
               border: '1px solid #23201C',
             }}
           >
-            <HiOutlineCollection className="mx-auto h-16 w-16" style={{ color: '#3D3D52' }} />
+            <img src="/home/empty.webp" alt="" className="mx-auto h-44 w-44 object-contain" />
             <h3 className="mt-4 text-lg font-semibold font-sans" style={{ color: '#F0F0FF' }}>
               No courses yet
             </h3>

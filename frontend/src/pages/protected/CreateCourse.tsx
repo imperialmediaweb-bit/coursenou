@@ -422,11 +422,7 @@ export default function CreateCourse() {
         {step === 3 && (
           <div className="bg-surface rounded-xl shadow-sm border border-border p-12 text-center">
             <div className="mb-8">
-              <div className="relative mx-auto w-20 h-20">
-                <div className="absolute inset-0 rounded-full border-4 border-orange-200" />
-                <div className="absolute inset-0 rounded-full border-4 border-orange-600 border-t-transparent animate-spin" />
-                <HiOutlineSparkles className="absolute inset-0 m-auto h-8 w-8 text-accent" />
-              </div>
+              <img src="/home/telescope.webp" alt="" className="mx-auto h-48 w-48 animate-float object-contain" />
             </div>
             <h2 className="text-2xl font-bold text-white mb-2">
               Generating Your Course
