@@ -10,7 +10,10 @@ function loadStore(): Map<string, any> {
       const data = JSON.parse(fs.readFileSync(STORE_FILE, 'utf-8'));
       return new Map(Object.entries(data));
     }
-  } catch {}
+  } catch {
+    // A corrupt or unreadable demo file is not worth a crash at startup —
+    // an empty store simply means the demo begins fresh.
+  }
   return new Map();
 }
 
@@ -18,7 +21,10 @@ function saveStore(store: Map<string, any>): void {
   try {
     const obj = Object.fromEntries(store);
     fs.writeFileSync(STORE_FILE, JSON.stringify(obj), 'utf-8');
-  } catch {}
+  } catch {
+    // Demo courses are disposable by design; a read-only disk should not
+    // surface as an error to someone clicking through the demo.
+  }
 }
 
 const demoCourses = loadStore();

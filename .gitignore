@@ -11,3 +11,6 @@ dist/
 node_modules/
 lesson-view.png
 *.tsbuildinfo
+
+# Local tooling, not part of the product
+.claude/

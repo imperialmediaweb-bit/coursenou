@@ -82,7 +82,11 @@ export const generateTopics = async (
           where: { id: String(user._id || user.id) },
           data: { aiCreditsUsed: { increment: 1 } },
         });
-      } catch {}
+      } catch {
+        // A counter, not a gate: the topics have already been generated and
+        // the caller is waiting for them. Failing the request over a statistic
+        // would be the wrong trade.
+      }
     }
 
     res.status(200).json({ success: true, data: topics });

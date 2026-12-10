@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Sparkles, BookOpen, CheckCircle2, Star } from 'lucide-react';
+import { ArrowRight, Sparkles, BookOpen, CheckCircle2 } from 'lucide-react';
 import { useInView } from 'react-intersection-observer';
 import Button from '../ui/Button';
 
@@ -118,12 +118,19 @@ function GlowEffect() {
   );
 }
 
-const AVATARS = [
-  { initials: 'JK', color: 'bg-accent' },
-  { initials: 'SR', color: 'bg-emerald-500' },
-  { initials: 'AM', color: 'bg-rose-500' },
-  { initials: 'TW', color: 'bg-amber-500' },
-  { initials: 'LP', color: 'bg-cyan-500' },
+/**
+ * What the platform does, rather than how many people are said to use it.
+ *
+ * This row used to hold invented avatars, a follower count and a star rating.
+ * Anyone evaluating the product checks those first, and a number that cannot be
+ * backed by the database costs more trust than it buys. These four are true and
+ * verifiable from the product itself.
+ */
+const CAPABILITIES = [
+  { value: '23', label: 'languages' },
+  { value: '3', label: 'AI models' },
+  { value: '4', label: 'payment gateways' },
+  { value: 'PDF + PPT', label: 'export' },
 ];
 
 const stagger = (delay: number) => ({
@@ -189,38 +196,19 @@ export default function Hero() {
               </Button>
             </motion.div>
 
-            {/* Social proof */}
+            {/* What it does */}
             <motion.div
               {...stagger(0.4)}
-              className="flex flex-col sm:flex-row items-center gap-4"
+              className="flex flex-wrap items-center justify-center sm:justify-start gap-x-6 gap-y-3"
             >
-              <div className="flex items-center -space-x-2">
-                {AVATARS.map((av) => (
-                  <div
-                    key={av.initials}
-                    className={`w-8 h-8 rounded-full ${av.color} flex items-center justify-center text-[10px] font-sans font-bold text-white ring-2 ring-base`}
-                  >
-                    {av.initials}
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-col items-center sm:items-start gap-0.5">
-                <span className="text-sm font-sans text-white/80 font-medium">
-                  Joined by 2,400+ creators
-                </span>
-                <div className="flex items-center gap-1">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className="w-3 h-3 fill-amber-400 text-amber-400"
-                    />
-                  ))}
-                  <span className="text-xs font-sans text-muted ml-1">
-                    4.9/5
+              {CAPABILITIES.map((item) => (
+                <div key={item.label} className="flex items-baseline gap-1.5">
+                  <span className="text-base font-sans font-bold text-white">
+                    {item.value}
                   </span>
+                  <span className="text-sm font-sans text-muted">{item.label}</span>
                 </div>
-              </div>
+              ))}
             </motion.div>
           </div>
 

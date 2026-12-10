@@ -106,9 +106,8 @@ last month appeared to cost.
 
 ## Tests
 
-`.claude/hooks/session-start.sh` brings the whole environment up — install,
-PostgreSQL, schema, build, environment variables — so a fresh session starts
-ready to run these rather than ready to start setting them up.
+The suites need a database and a build. Set `DATABASE_URL`, run `npm run build`
+once, and `all.sh` takes care of the rest — it starts its own server.
 
 ```bash
 bash scripts/test/all.sh                   # every suite, one tally

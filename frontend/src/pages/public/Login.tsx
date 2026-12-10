@@ -88,12 +88,12 @@ export default function Login() {
           {/* Stats */}
           <div className="flex items-center gap-8 mt-10 pt-8 border-t border-border/50">
             <div>
-              <div className="text-2xl font-bold text-white">2,400+</div>
-              <div className="text-xs text-muted font-sans">Creators</div>
+              <div className="text-2xl font-bold text-white">3</div>
+              <div className="text-xs text-muted font-sans">AI models</div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-white">12,000+</div>
-              <div className="text-xs text-muted font-sans">Courses</div>
+              <div className="text-2xl font-bold text-white">4</div>
+              <div className="text-xs text-muted font-sans">Payment gateways</div>
             </div>
             <div>
               <div className="text-2xl font-bold text-white">23</div>

@@ -10,7 +10,10 @@ export const generateOGImage = async (req: Request, res: Response, next: NextFun
     if (!course) {
       try {
         course = await prisma.course.findUnique({ where: { id: courseId } });
-      } catch {}
+      } catch {
+        // An unreadable database must not break a link preview. The fallback
+        // title below is a perfectly good card.
+      }
     }
 
     const title = course?.title || 'AI Generated Course';
