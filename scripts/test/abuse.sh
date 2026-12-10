@@ -202,6 +202,22 @@ if [ "$HAS_LIMIT" = "0" ]; then
 fi
 
 echo
+echo "=== the demo account's AI spend counts like anyone else's ==="
+# The demo password is published, so the demo account is the one anybody can
+# use. Its spend used to be skipped entirely: invisible in the admin figures
+# and never counted against the monthly budget or the per-account allowance.
+DEMO_T=$(curl -s -X POST "$API/auth/login" -H 'Content-Type: application/json' \
+  -d '{"email":"demo@coursbit.com","password":"demo123456"}' |
+  python3 -c "import sys,json;print(json.load(sys.stdin).get('accessToken',''))")
+BEFORE=$(db "console.log(await p.aiUsage.count({ where: { userId: 'demo-user-id-001' } }))")
+curl -s -o /dev/null -X POST "$API/courses/generate-topics" -H "Authorization: Bearer $DEMO_T" \
+  -H 'Content-Type: application/json' -d '{"title":"Demo spend","language":"English","numTopics":2}'
+sleep 1
+AFTER=$(db "console.log(await p.aiUsage.count({ where: { userId: 'demo-user-id-001' } }))")
+ck "a generation from the demo account is recorded" \
+  "$([ "${AFTER:-0}" -gt "${BEFORE:-0}" ] && echo 1 || echo 0)" "before $BEFORE, after $AFTER"
+
+echo
 echo "=== CST-07  audio does not cost per play ==="
 # A course the paid account owns. This used to borrow the free account's
 # course, which only worked because the audio endpoint did not check ownership.

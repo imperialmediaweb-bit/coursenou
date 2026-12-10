@@ -53,8 +53,12 @@ export interface UsageRecord {
 /** Never let bookkeeping break the thing it is measuring. */
 export async function recordUsage(usage: UsageRecord): Promise<void> {
   try {
-    if (usage.userId === 'demo-user-id-001') return;
-
+    // The demo account is recorded like any other. It used to be skipped, so
+    // anyone signing in with the published demo password could generate on
+    // the platform's bill without any of it counting — not in the admin
+    // figures, not against the monthly budget, not against the per-account
+    // allowance. AiUsage.userId carries no foreign key, so the demo id, which
+    // has no row in User, is stored as it is.
     await prisma.aiUsage.create({
       data: {
         userId: usage.userId || null,
@@ -260,7 +264,7 @@ export async function usageSummary(): Promise<UsageSummary> {
       const user = userById.get(g.userId!);
       return {
         userId: g.userId!,
-        name: user?.name || 'Deleted account',
+        name: user?.name || (g.userId === 'demo-user-id-001' ? 'Demo account' : 'Deleted account'),
         email: user?.email || '',
         plan: user?.plan || 'free',
         courses: user?._count.courses || 0,
