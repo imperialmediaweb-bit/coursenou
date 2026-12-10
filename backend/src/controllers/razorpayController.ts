@@ -105,7 +105,9 @@ export const verify = async (
       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
       .digest('hex');
 
-    if (expectedSignature !== razorpay_signature) {
+    // Same constant-time comparison the webhook uses; `!==` returns at the
+    // first differing character, which leaks how much of a guess was right.
+    if (!signaturesMatch(expectedSignature, razorpay_signature)) {
       throw new AppError('Invalid payment signature', 400);
     }
 

@@ -110,6 +110,26 @@ else
 fi
 
 echo
+echo "=== PLN-02  the topic limit holds at generation, not only at suggestion ==="
+# The plan's topic ceiling used to be checked only when suggesting topics, so
+# skipping that step and posting straight to generation bypassed it. A fresh
+# free account is used so the course-count limit cannot be what refuses it.
+FRESH="topics$S@test.local"
+FRESH_T=$(mk "$FRESH")
+SIX=$(python3 -c "import json;print(json.dumps([{'title':f'T{i}','subtopics':['S']} for i in range(6)]))")
+CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/courses/generate" \
+  -H "Authorization: Bearer $FRESH_T" -H 'Content-Type: application/json' \
+  -d "{\"title\":\"Six topics\",\"language\":\"English\",\"type\":\"image\",\"topics\":$SIX}")
+ck "a free account cannot generate six topics by skipping the suggestion step" \
+  "$([ "$CODE" = "403" ] && echo 1 || echo 0)" "got $CODE"
+
+TWENTYONE=$(python3 -c "import json;print(json.dumps([{'title':f'T{i}','subtopics':['S']} for i in range(21)]))")
+CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/courses/generate" \
+  -H "Authorization: Bearer $PT" -H 'Content-Type: application/json' \
+  -d "{\"title\":\"Too many\",\"language\":\"English\",\"type\":\"image\",\"topics\":$TWENTYONE}")
+ck "no plan can generate more than twenty topics" "$([ "$CODE" = "400" ] && echo 1 || echo 0)" "got $CODE"
+
+echo
 echo "=== CST-05 / CST-06  a single request cannot be made arbitrarily expensive ==="
 BIG=$(python3 -c "print('spaceflight ' * 5000)")
 CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/courses/generate-topics" \
@@ -183,7 +203,12 @@ fi
 
 echo
 echo "=== CST-07  audio does not cost per play ==="
-AUDIO=$(curl -s -X POST "$API/courses/$FIRST/generate-audio" -H "Authorization: Bearer $PT")
+# A course the paid account owns. This used to borrow the free account's
+# course, which only worked because the audio endpoint did not check ownership.
+PRO_COURSE=$(curl -s -X POST "$API/courses/generate" -H "Authorization: Bearer $PT" -H 'Content-Type: application/json' \
+  -d '{"title":"Audio probe","language":"English","type":"image","topics":[{"title":"T","subtopics":["S"]}]}' |
+  python3 -c "import sys,json;print(json.load(sys.stdin)['data']['id'])" 2>/dev/null)
+AUDIO=$(curl -s -X POST "$API/courses/$PRO_COURSE/generate-audio" -H "Authorization: Bearer $PT")
 ck "audio is not billed to a provider" \
   "$(echo "$AUDIO" | grep -qi 'Web Speech API' && echo 1 || echo 0)" \
   "if this ever becomes a real TTS call, it is the most expensive feature in the product"

@@ -36,12 +36,17 @@ const generateCourseSchema = z.object({
     .refine(isSupportedLanguage, { message: 'That language is not supported' })
     .transform(canonicalLanguage),
   type: z.enum(['image', 'video']),
+  // Bounded at the paid plan's ceiling. Unbounded, a request could carry
+  // thousands of topics, each one a separate paid generation — and the
+  // validator itself can exhaust memory on an oversized array.
   topics: z.array(
     z.object({
-      title: z.string(),
-      subtopics: z.array(z.string()),
+      title: z.string().max(300),
+      subtopics: z.array(z.string().max(300)).max(20, 'A topic can have at most 20 lessons'),
     })
-  ).min(1, 'At least one topic is required'),
+  )
+    .min(1, 'At least one topic is required')
+    .max(20, 'A course can have at most 20 topics'),
 });
 
 export const generateTopics = async (
@@ -109,6 +114,16 @@ export const generateCourse = async (
     const { title, language, type, topics } = parsed.data;
     const user = req.user!;
     const limits = PLAN_LIMITS[user.plan as keyof typeof PLAN_LIMITS];
+
+    // The topic limit used to be checked only when suggesting topics, so a
+    // free account could skip that step and post twenty topics straight to
+    // generation — four times its plan, each topic a paid model call.
+    if (topics.length > limits.maxTopics) {
+      throw new AppError(
+        `Your ${user.plan} plan allows a maximum of ${limits.maxTopics} topics. Please upgrade for more.`,
+        403
+      );
+    }
 
     if (type === 'video' && !limits.allowVideo) {
       throw new AppError(
