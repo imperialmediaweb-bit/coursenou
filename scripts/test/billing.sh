@@ -167,32 +167,6 @@ ck "PDF is still allowed on the free plan" \
 
 # ─────────────────────────────────────────────────────────────────────────────
 echo
-echo "=== ACC-02  a password reset token is single-use and expires ==="
-curl -s -o /dev/null -X POST "$API/auth/forgot-password" -H 'Content-Type: application/json' \
-  -d "{\"email\":\"$EMAIL\"}"
-RESET=$(node -e "
-  const { PrismaClient } = require('$REPO/backend/node_modules/@prisma/client');
-  const p = new PrismaClient();
-  p.user.findUnique({ where: { email: '$EMAIL' } })
-    .then(u => { console.log(JSON.stringify({ token: u.resetPasswordToken, expires: u.resetPasswordExpires })); return p.\$disconnect(); });
-")
-RTOKEN=$(echo "$RESET" | python3 -c "import sys,json;print(json.load(sys.stdin).get('token') or '')")
-ck "a reset token is issued" "$([ -n "$RTOKEN" ] && echo 1 || echo 0)"
-ck "and carries an expiry" \
-  "$(echo "$RESET" | python3 -c "import sys,json;print(1 if json.load(sys.stdin).get('expires') else 0)")"
-
-if [ -n "$RTOKEN" ]; then
-  FIRST=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/auth/reset-password/$RTOKEN" \
-    -H 'Content-Type: application/json' -d '{"password":"newpassword123"}')
-  SECOND=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/auth/reset-password/$RTOKEN" \
-    -H 'Content-Type: application/json' -d '{"password":"thirdpassword123"}')
-  ck "the reset works once" "$([ "$FIRST" = "200" ] && echo 1 || echo 0)" "got $FIRST"
-  ck "and cannot be replayed" "$([ "$SECOND" != "200" ] && echo 1 || echo 0)" "got $SECOND"
-  ck "the new password is the one that works" \
-    "$([ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/auth/login" -H 'Content-Type: application/json' -d "{\"email\":\"$EMAIL\",\"password\":\"newpassword123\"}")" = "200" ] && echo 1 || echo 0)"
-  ck "and the old one no longer does" \
-    "$([ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/auth/login" -H 'Content-Type: application/json' -d "{\"email\":\"$EMAIL\",\"password\":\"password123\"}")" != "200" ] && echo 1 || echo 0)"
-fi
 
 echo
 echo "==== BILLING & PLANS: $PASS PASS / $FAIL FAIL ===="

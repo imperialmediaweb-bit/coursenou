@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { AppError } from '../utils/AppError';
 import { applyPlanExpiry } from '../utils/planExpiry';
+import { isCurrentToken, TokenPayload } from '../utils/tokens';
 import prisma from '../utils/prisma';
 
 export interface AuthRequest extends Request {
@@ -20,7 +21,7 @@ export const authMiddleware = async (
     }
 
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as TokenPayload;
 
     // Demo user bypass — works without database
     if (decoded.userId === 'demo-user-id-001') {
@@ -44,6 +45,13 @@ export const authMiddleware = async (
     const user = await prisma.user.findUnique({ where: { id: decoded.userId } });
     if (!user) {
       throw new AppError('User not found', 401);
+    }
+
+    // The user is loaded on every request anyway, so checking the version here
+    // costs nothing and means signing out takes effect at once, rather than
+    // when the current access token happens to expire.
+    if (!isCurrentToken(decoded, user)) {
+      throw new AppError('Session expired, please log in again', 401);
     }
 
     await applyPlanExpiry(user);
@@ -84,9 +92,9 @@ export const optionalAuth = async (
   }
 
   try {
-    const decoded = jwt.verify(authHeader.substring(7), process.env.JWT_SECRET!) as any;
+    const decoded = jwt.verify(authHeader.substring(7), process.env.JWT_SECRET!) as TokenPayload;
     const user = await prisma.user.findUnique({ where: { id: decoded.userId } });
-    if (user) {
+    if (user && isCurrentToken(decoded, user)) {
       req.user = { ...user, _id: user.id } as any;
     }
   } catch {

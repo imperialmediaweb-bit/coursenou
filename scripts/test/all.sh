@@ -84,6 +84,7 @@ run "unreachable UI"     node "$REPO/scripts/audit/unreachable-ui.js"
 
 run "endpoint sweep"     bash "$REPO/scripts/audit/endpoint-sweep.sh"
 run "security"           node "$REPO/scripts/test/security.js"
+run "sessions"           bash "$REPO/scripts/test/sessions.sh"
 run "IDOR"               bash "$REPO/scripts/test/idor.sh"
 run "security (AI/web)"  bash "$REPO/scripts/test/security-ai.sh"
 run "abuse & cost"       bash "$REPO/scripts/test/abuse.sh"

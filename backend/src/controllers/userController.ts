@@ -4,6 +4,8 @@ import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
 import prisma from '../utils/prisma';
 import { sanitizeUser } from '../utils/sanitizeUser';
+import { issueTokens, invalidateSessions } from '../utils/tokens';
+import { refreshCookieOptions } from '../utils/authCookie';
 
 export const getProfile = async (
   req: AuthRequest,
@@ -87,7 +89,13 @@ export const changePassword = async (
       data: { password: hashedPassword },
     });
 
-    res.json({ message: 'Password changed successfully' });
+    // Other devices are signed out; this one is handed a fresh pair so the
+    // person who just changed their password is not thrown out with them.
+    const version = await invalidateSessions(String(req.user!._id));
+    const { accessToken, refreshToken } = issueTokens(String(req.user!._id), version);
+    res.cookie('refreshToken', refreshToken, refreshCookieOptions());
+
+    res.json({ message: 'Password changed successfully', accessToken });
   } catch (error) {
     next(error);
   }

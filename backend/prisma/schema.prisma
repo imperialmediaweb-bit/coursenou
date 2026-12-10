@@ -27,6 +27,12 @@ model User {
   streak                Int       @default(0)
   lastActiveDate        DateTime?
   refreshToken          String?
+  /// Stamped into every token issued to this user. Signing out, resetting or
+  /// changing the password increments it, and every token carrying an older
+  /// value stops working at once — on every device. A per-token comparison
+  /// would do the same, but it breaks when several requests refresh at the
+  /// same moment; a shared version does not.
+  tokenVersion          Int       @default(0)
   resetPasswordToken    String?
   resetPasswordExpires  DateTime?
   createdAt             DateTime  @default(now())

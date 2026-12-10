@@ -10,6 +10,11 @@ import { emailService } from '../services/emailService';
 import { notificationService } from '../services/notificationService';
 import { sanitizeUser } from '../utils/sanitizeUser';
 import { applyPlanExpiry } from '../utils/planExpiry';
+import { refreshCookieOptions } from '../utils/authCookie';
+import { issueTokens, isCurrentToken, invalidateSessions, TokenPayload } from '../utils/tokens';
+
+const hashResetToken = (token: string): string =>
+  crypto.createHash('sha256').update(token).digest('hex');
 
 const registerSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -45,28 +50,14 @@ export const register = async (
     notificationService.welcome(newUser.id, name).catch(() => {});
 
     // Issue tokens immediately so the user is logged in after signup
-    const accessToken = jwt.sign(
-      { userId: newUser.id },
-      process.env.JWT_SECRET!,
-      { expiresIn: (process.env.JWT_EXPIRES_IN || '15m') as any }
-    );
-    const refreshToken = jwt.sign(
-      { userId: newUser.id },
-      process.env.JWT_REFRESH_SECRET!,
-      { expiresIn: (process.env.JWT_REFRESH_EXPIRES_IN || '7d') as any }
-    );
+    const { accessToken, refreshToken } = issueTokens(newUser.id, newUser.tokenVersion);
 
     await prisma.user.update({
       where: { id: newUser.id },
       data: { refreshToken },
     });
 
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'strict' as const,
-      path: '/',
-    });
+    res.cookie('refreshToken', refreshToken, refreshCookieOptions());
 
     res.status(201).json({ accessToken, user: sanitizeUser(newUser as any) });
   } catch (error) {
@@ -114,13 +105,7 @@ export const login = async (
         { expiresIn: '30d' as any }
       );
 
-      res.cookie('refreshToken', refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'strict' as const,
-        path: '/',
-        maxAge: 30 * 24 * 60 * 60 * 1000,
-      });
+      res.cookie('refreshToken', refreshToken, refreshCookieOptions({ maxAge: 30 * 24 * 60 * 60 * 1000 }));
 
       res.json({ accessToken, user: demoUser });
       return;
@@ -146,29 +131,14 @@ export const login = async (
     // while every paid feature was refused.
     await applyPlanExpiry(user);
 
-    const accessToken = jwt.sign(
-      { userId: user.id },
-      process.env.JWT_SECRET!,
-      { expiresIn: (process.env.JWT_EXPIRES_IN || '15m') as any }
-    );
-
-    const refreshToken = jwt.sign(
-      { userId: user.id },
-      process.env.JWT_REFRESH_SECRET!,
-      { expiresIn: (process.env.JWT_REFRESH_EXPIRES_IN || '7d') as any }
-    );
+    const { accessToken, refreshToken } = issueTokens(user.id, user.tokenVersion);
 
     await prisma.user.update({
       where: { id: user.id },
       data: { refreshToken },
     });
 
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'strict' as const,
-      path: '/',
-    });
+    res.cookie('refreshToken', refreshToken, refreshCookieOptions());
 
     res.json({ accessToken, user: sanitizeUser(user as any) });
   } catch (error) {
@@ -182,21 +152,16 @@ export const logout = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { refreshToken } = req.cookies;
-
-    if (refreshToken) {
-      await prisma.user.updateMany({
-        where: { refreshToken },
-        data: { refreshToken: null },
-      });
+    // This used to clear a stored field that the refresh handler never read,
+    // so the refresh token kept working after sign-out — a copy taken from
+    // the cookie jar stayed valid for its full lifetime. Bumping the version
+    // ends it, and every other session this account has.
+    const userId = String(req.user!._id);
+    if (userId !== 'demo-user-id-001') {
+      await invalidateSessions(userId);
     }
 
-    res.clearCookie('refreshToken', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'strict' as const,
-      path: '/',
-    });
+    res.clearCookie('refreshToken', refreshCookieOptions());
 
     res.json({ message: 'Logged out successfully' });
   } catch (error) {
@@ -216,9 +181,7 @@ export const refresh = async (
       throw new AppError('Refresh token not found', 401);
     }
 
-    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET!) as {
-      userId: string;
-    };
+    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET!) as TokenPayload;
 
     // Demo user refresh bypass
     if (decoded.userId === 'demo-user-id-001') {
@@ -232,22 +195,17 @@ export const refresh = async (
       throw new AppError('User not found', 401);
     }
 
-    // Signature already verified above. We intentionally do NOT require an
-    // exact match with the stored token: concurrent requests (e.g. the
-    // dashboard firing several API calls at once with an expired access
-    // token) each trigger a refresh, and strict rotation would invalidate
-    // every refresh after the first, logging the user out mid-session.
+    // Not compared with the single stored token: the dashboard fires several
+    // calls at once, each can trigger a refresh, and exact matching would void
+    // every refresh after the first. The version is shared by all of them, so
+    // concurrent refreshes agree — and signing out still ends them all.
+    if (!isCurrentToken(decoded, user)) {
+      throw new AppError('Session expired, please log in again', 401);
+    }
 
-    const newAccessToken = jwt.sign(
-      { userId: user.id },
-      process.env.JWT_SECRET!,
-      { expiresIn: (process.env.JWT_EXPIRES_IN || '15m') as any }
-    );
-
-    const newRefreshToken = jwt.sign(
-      { userId: user.id },
-      process.env.JWT_REFRESH_SECRET!,
-      { expiresIn: (process.env.JWT_REFRESH_EXPIRES_IN || '7d') as any }
+    const { accessToken: newAccessToken, refreshToken: newRefreshToken } = issueTokens(
+      user.id,
+      user.tokenVersion
     );
 
     await prisma.user.update({
@@ -255,12 +213,7 @@ export const refresh = async (
       data: { refreshToken: newRefreshToken },
     });
 
-    res.cookie('refreshToken', newRefreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'strict' as const,
-      path: '/',
-    });
+    res.cookie('refreshToken', newRefreshToken, refreshCookieOptions());
 
     res.json({ accessToken: newAccessToken });
   } catch (error) {
@@ -299,7 +252,11 @@ export const forgotPassword = async (
     await prisma.user.update({
       where: { id: user.id },
       data: {
-        resetPasswordToken: resetToken,
+        // Only the hash is stored. The token itself goes out in the email and
+        // nowhere else, so a copy of the database — a leaked backup, a
+        // curious administrator — cannot be used to take over an account
+        // that happens to have a reset in progress.
+        resetPasswordToken: hashResetToken(resetToken),
         resetPasswordExpires: new Date(Date.now() + 60 * 60 * 1000), // 1 hour
       },
     });
@@ -332,7 +289,7 @@ export const resetPassword = async (
 
     const user = await prisma.user.findFirst({
       where: {
-        resetPasswordToken: token,
+        resetPasswordToken: hashResetToken(token),
         resetPasswordExpires: { gt: new Date() },
       },
     });
@@ -351,6 +308,11 @@ export const resetPassword = async (
         resetPasswordExpires: null,
       },
     });
+
+    // A reset is what someone does when they think the account is
+    // compromised. Every session — including whoever caused the reset to be
+    // needed — has to end with it.
+    await invalidateSessions(user.id);
 
     res.json({ message: 'Password reset successfully' });
   } catch (error) {
