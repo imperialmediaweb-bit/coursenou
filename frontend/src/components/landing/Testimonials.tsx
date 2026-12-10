@@ -9,7 +9,7 @@ interface Testimonial {
   stars: number;
 }
 
-const testimonials: Testimonial[] = [
+export const testimonials: Testimonial[] = [
   {
     name: 'Sarah K.',
     role: 'University Professor',

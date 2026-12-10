@@ -203,15 +203,18 @@ export default function QuizPage() {
             {quiz.questions.map((q, qIndex) => {
               const userAnswer = selectedAnswers[qIndex];
               const isCorrect = userAnswer === q.correctAnswer;
+              // Answers are not stored, so a past attempt opened later has no
+              // picks to grade: show the right answer without calling it wrong.
+              const answered = userAnswer !== undefined;
               return (
                 <div
                   key={qIndex}
                   className={`bg-surface rounded-xl border p-6 ${
-                    isCorrect ? 'border-green-200' : 'border-red-200'
+                    !answered ? 'border-border' : isCorrect ? 'border-green-200' : 'border-red-200'
                   }`}
                 >
                   <div className="flex items-start gap-3 mb-3">
-                    {isCorrect ? (
+                    {!answered ? null : isCorrect ? (
                       <HiOutlineCheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
                     ) : (
                       <HiOutlineXCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />

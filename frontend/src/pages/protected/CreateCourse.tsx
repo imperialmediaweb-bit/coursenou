@@ -45,6 +45,16 @@ export default function CreateCourse() {
     const templateId = searchParams.get('template');
     const urlTitle = searchParams.get('title');
     if (urlTitle) setTitle(urlTitle);
+    // A topic typed on the homepage before signing up waits here.
+    try {
+      const pending = sessionStorage.getItem('pendingTopic');
+      if (pending) {
+        sessionStorage.removeItem('pendingTopic');
+        if (!urlTitle && !templateId) setTitle(pending);
+      }
+    } catch {
+      /* storage blocked */
+    }
     if (templateId) {
       const loadTemplate = async () => {
         try {

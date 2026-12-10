@@ -25,9 +25,19 @@ export default {
         muted: '#5C6078',
         prose: '#B4B8CC',
         white: '#F0F0FF',
+        // Homepage editorial palette
+        ink: '#0E0D0B',
+        'ink-2': '#1A1815',
+        'ink-line': '#2C2924',
+        paper: '#F3EEE4',
+        'paper-2': '#E6DECF',
+        signal: '#FF5A1F',
+        ash: '#8C857A',
       },
       fontFamily: {
         display: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        serif: ['Fraunces', 'Georgia', 'serif'],
+        grotesk: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
         sans: ['"DM Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
       keyframes: {
