@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import api from '../../services/api';
 import { Blog } from '../../types';
 import toast from 'react-hot-toast';
+import { safeHtml } from '../../utils/safeHtml';
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
@@ -87,7 +88,7 @@ export default function BlogPost() {
 
         <div
           className="prose prose-lg prose-indigo max-w-none"
-          dangerouslySetInnerHTML={{ __html: blog.content }}
+          dangerouslySetInnerHTML={safeHtml(blog.content)}
         />
       </div>
     </div>

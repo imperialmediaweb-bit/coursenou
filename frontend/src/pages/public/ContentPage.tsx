@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import api from '../../services/api';
 import { ContentPage as ContentPageType } from '../../types';
 import toast from 'react-hot-toast';
+import { safeHtml } from '../../utils/safeHtml';
 
 const routeToSlug: Record<string, string> = {
   '/terms': 'terms',
@@ -78,7 +79,7 @@ export default function ContentPage() {
         <div className="bg-surface rounded-xl shadow-sm border border-border p-8">
           <div
             className="prose prose-lg prose-indigo max-w-none"
-            dangerouslySetInnerHTML={{ __html: page.content }}
+            dangerouslySetInnerHTML={safeHtml(page.content)}
           />
         </div>
 

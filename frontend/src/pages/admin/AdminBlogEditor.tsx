@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { HiArrowLeft, HiEye, HiPencilSquare } from 'react-icons/hi2';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
+import { safeHtml } from '../../utils/safeHtml';
 
 const AdminBlogEditor = () => {
   const { id } = useParams<{ id: string }>();
@@ -129,7 +130,7 @@ const AdminBlogEditor = () => {
           <h2 className="text-3xl font-bold text-gray-900 mb-4">{title || 'Untitled'}</h2>
           <div
             className="prose prose-gray max-w-none"
-            dangerouslySetInnerHTML={{ __html: content }}
+            dangerouslySetInnerHTML={safeHtml(content)}
           />
         </div>
       ) : (
