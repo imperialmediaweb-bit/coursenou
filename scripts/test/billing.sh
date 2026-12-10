@@ -169,6 +169,41 @@ ck "PDF is still allowed on the free plan" \
 echo
 
 echo
+echo "=== a renewal extends the plan once per payment ==="
+# Every month after the first arrives as invoice.paid. Without handling it the
+# expiry set at checkout simply lapsed and a paying customer was downgraded.
+REN_EMAIL="renew$S@test.local"
+curl -s -o /dev/null -X POST "$API/auth/register" -H 'Content-Type: application/json' \
+  -d "{\"name\":\"R\",\"email\":\"$REN_EMAIL\",\"password\":\"password123\"}"
+RENEW=$(node -e "
+  const { PrismaClient } = require('$REPO/backend/node_modules/@prisma/client');
+  const { paymentService } = require('$REPO/backend/dist/services/paymentService');
+  const p = new PrismaClient();
+  (async () => {
+    const u = await p.user.findUnique({ where: { email: '$REN_EMAIL' } });
+    await paymentService.activateSubscription({ userId: u.id, plan: 'monthly', provider: 'stripe',
+      providerId: 'sub_renew_$S', amount: 9.99, currency: 'usd', eventId: 'evt_first_$S' });
+    const first = (await p.user.findUnique({ where: { id: u.id } })).planExpiresAt;
+    const renewal = { userId: u.id, plan: 'monthly', provider: 'stripe', amount: 9.99, currency: 'usd', eventId: 'evt_renew_$S' };
+    await paymentService.renewSubscription(renewal);
+    const second = (await p.user.findUnique({ where: { id: u.id } })).planExpiresAt;
+    await paymentService.renewSubscription(renewal);
+    const third = (await p.user.findUnique({ where: { id: u.id } })).planExpiresAt;
+    const invoices = await p.invoice.count({ where: { userId: u.id } });
+    console.log(JSON.stringify({ first, second, third, invoices }));
+    await p.\$disconnect();
+  })();
+" | tail -1)
+DAYS=$(echo "$RENEW" | python3 -c "
+import sys,json,datetime
+d=json.load(sys.stdin); f=lambda k: datetime.datetime.fromisoformat(d[k].replace('Z','+00:00'))
+print((f('second')-f('first')).days, 1 if d['second']==d['third'] else 0, d['invoices'])")
+set -- $DAYS
+ck "a renewal adds about a month to the existing expiry" "$([ "$1" -ge 28 ] && [ "$1" -le 31 ] && echo 1 || echo 0)" "added $1 days"
+ck "the same renewal delivered twice adds it once" "$([ "$2" = "1" ] && echo 1 || echo 0)"
+ck "one invoice per payment" "$([ "$3" = "2" ] && echo 1 || echo 0)" "got $3"
+
+echo
 echo "=== an invoice can actually be downloaded ==="
 # This rendered through Puppeteer, which Railway does not have, and where a
 # browser did exist the PDF bytes were serialised as JSON. It is now a page
