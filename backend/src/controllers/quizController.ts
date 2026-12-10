@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
+import { assertWithinBudget } from '../utils/aiBudget';
 import prisma from '../utils/prisma';
 import { aiService } from '../services/aiService';
 import { getDemoCourse } from '../utils/demoStore';
@@ -13,6 +14,10 @@ export const generateQuiz = async (
   next: NextFunction
 ): Promise<void> => {
   try {
+    // Every route that calls a model is subject to the same ceilings as course
+    // generation. Only generation checked them, so once the month's budget was
+    // spent the tutor, quizzes, flashcards and summaries kept spending.
+    await assertWithinBudget(String(req.user!._id));
     const { courseId } = req.params;
     if (!courseId) {
       throw new AppError('Course ID is required', 400);

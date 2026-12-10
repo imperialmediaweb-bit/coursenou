@@ -75,19 +75,24 @@ export const updateProgress = async (
     // Also gives the subtopic count the percentage is calculated against.
     const course = await requireOwnedCourse(courseId, String(user._id));
 
-    let totalSubtopics = 0;
-    for (const topic of course.topics as any[]) {
-      totalSubtopics += topic.subtopics.length;
-    }
+    // Every lesson that exists, as the "topic-lesson" keys the reader sends.
+    // Anything else is discarded rather than counted: the percentage gates the
+    // certificate, and counting arbitrary strings meant ten invented keys
+    // made any course 100% complete without a lesson being opened.
+    const topics = course.topics as unknown as { subtopics: unknown[] }[];
+    const lessons = new Set(
+      topics.flatMap((topic, t) => topic.subtopics.map((_, s) => `${t}-${s}`))
+    );
+    const totalSubtopics = lessons.size;
 
-    // Get existing progress to merge visitedSubtopics
     const existing = await prisma.courseProgress.findFirst({
       where: { userId: user._id as string, courseId },
     });
 
-    // Merge visitedSubtopics (equivalent to $addToSet)
     const existingVisited = (existing?.visitedSubtopics as string[]) || [];
-    const mergedVisited = [...new Set([...existingVisited, ...visitedSubtopics])];
+    const mergedVisited = [...new Set([...existingVisited, ...visitedSubtopics])].filter(
+      (key): key is string => typeof key === 'string' && lessons.has(key)
+    );
 
     const percentage = totalSubtopics > 0
       ? Math.min(100, Math.round((mergedVisited.length / totalSubtopics) * 100))

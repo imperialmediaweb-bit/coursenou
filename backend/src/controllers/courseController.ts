@@ -203,15 +203,33 @@ export const generateCourse = async (
       return;
     }
 
-    const course = await prisma.course.create({
-      data: {
-        userId: String(user._id || user.id),
-        title,
-        language,
-        type,
-        topics: JSON.parse(JSON.stringify(topicsWithImages)),
-        shareToken: uuidv4(),
-      },
+    // The count above is a fast early refusal, not the guarantee: several
+    // requests in flight at once all read the same count, all pass, and a
+    // ten-course plan ended up with fifteen. The real check happens here,
+    // in the same transaction as the insert, under a per-user advisory lock
+    // so concurrent requests for one account queue instead of overtaking.
+    const userId = String(user._id || user.id);
+    const course = await prisma.$transaction(async (tx) => {
+      if (limits.maxCourses !== Infinity) {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+        const owned = await tx.course.count({ where: { userId } });
+        if (owned >= limits.maxCourses) {
+          throw new AppError(
+            `Your ${user.plan} plan allows a maximum of ${limits.maxCourses} courses. Please upgrade for more.`,
+            403
+          );
+        }
+      }
+      return tx.course.create({
+        data: {
+          userId,
+          title,
+          language,
+          type,
+          topics: JSON.parse(JSON.stringify(topicsWithImages)),
+          shareToken: uuidv4(),
+        },
+      });
     });
 
     notificationService

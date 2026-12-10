@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
+import { assertWithinBudget } from '../utils/aiBudget';
 import { z } from 'zod';
 import prisma from '../utils/prisma';
 import { aiService } from '../services/aiService';
@@ -13,6 +14,10 @@ export const chat = async (
   next: NextFunction
 ): Promise<void> => {
   try {
+    // Every route that calls a model is subject to the same ceilings as course
+    // generation. Only generation checked them, so once the month's budget was
+    // spent the tutor, quizzes, flashcards and summaries kept spending.
+    await assertWithinBudget(String(req.user!._id));
     const user = req.user!;
     // Bounded because it goes straight to a paid model. The body parser takes
     // ten megabytes, so without this one request could cost as much as a
