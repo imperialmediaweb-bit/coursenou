@@ -3,10 +3,8 @@ import prisma from '../utils/prisma';
 /**
  * In-app notifications.
  *
- * The Notifications page used to be a hardcoded "You're all caught up" empty
- * state with no model, no API and no way for anything to ever appear in it.
- * These are the real events the product already knows about, recorded as they
- * happen so the bell reflects something true.
+ * Records the events the product already knows about as they happen, so the
+ * notification bell reflects real activity.
  *
  * Creating a notification must never break the action that triggered it, so
  * every write here swallows its own errors.

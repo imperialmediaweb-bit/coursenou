@@ -158,10 +158,8 @@ export const logout = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    // This used to clear a stored field that the refresh handler never read,
-    // so the refresh token kept working after sign-out — a copy taken from
-    // the cookie jar stayed valid for its full lifetime. Bumping the version
-    // ends it, and every other session this account has.
+    // Bumping the token version revokes this session and every other one the
+    // account holds, including any copy of the refresh cookie.
     const userId = String(req.user!._id);
     if (userId !== 'demo-user-id-001') {
       await invalidateSessions(userId);
@@ -258,10 +256,8 @@ export const forgotPassword = async (
     await prisma.user.update({
       where: { id: user.id },
       data: {
-        // Only the hash is stored. The token itself goes out in the email and
-        // nowhere else, so a copy of the database — a leaked backup, a
-        // curious administrator — cannot be used to take over an account
-        // that happens to have a reset in progress.
+        // Only the hash is stored, so a copy of the database cannot be used to
+        // complete a reset that is in progress.
         resetPasswordToken: hashResetToken(resetToken),
         resetPasswordExpires: new Date(Date.now() + 60 * 60 * 1000), // 1 hour
       },
@@ -293,7 +289,7 @@ export const resetPassword = async (
       throw new AppError('Token and new password are required', 400);
     }
 
-    // Registration demands eight characters; a reset used to accept one.
+    // Same rules as registration.
     if (typeof password !== 'string' || password.length < 8) {
       throw new AppError('Password must be at least 8 characters', 400);
     }

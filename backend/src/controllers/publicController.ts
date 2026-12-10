@@ -83,8 +83,8 @@ export const submitContact = async (
 
     const saved = await prisma.contactMessage.create({ data: { name, email, message } });
 
-    // The message used to land in the database and nowhere else, so unless
-    // the owner happened to open the admin panel they never knew about it.
+    // Notify the owner as well as storing the message; nobody watches the
+    // admin inbox in real time.
     emailService.sendContactNotification(name, email, message, saved.id).catch(() => {});
 
     res.status(201).json({ message: 'Message sent successfully' });

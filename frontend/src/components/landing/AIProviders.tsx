@@ -5,11 +5,8 @@ import { useInView } from 'react-intersection-observer';
 /**
  * What the platform does, rather than which suppliers sit behind it.
  *
- * This section used to name Gemini, GPT-4o and Claude with their logos, and
- * closed with "switch between providers instantly from your settings" — which
- * is no longer true, since the model is an operator setting rather than a user
- * preference. Naming the suppliers also invited the reader to see the product
- * as a thin wrapper over them.
+ * The model is an operator setting, not something the visitor chooses, so
+ * the section describes capabilities rather than suppliers.
  */
 
 interface Capability {

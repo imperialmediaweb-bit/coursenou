@@ -5,10 +5,8 @@ import { seal, open, mask } from '../utils/secretBox';
  * Credentials the owner can set from the admin panel instead of the hosting
  * dashboard.
  *
- * Everything used to come from environment variables, which meant changing a
- * Stripe key required finding the right Railway project, editing a variable and
- * waiting for a redeploy. For someone who bought this to run a business rather
- * than to operate infrastructure, that is a wall.
+ * Changing a key should not require access to the hosting dashboard and a
+ * redeploy, so the panel can set any of them.
  *
  * Stored values are encrypted and take precedence over the environment, so an
  * existing deployment configured through env keeps working untouched until

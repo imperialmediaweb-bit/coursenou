@@ -27,9 +27,8 @@ export const updateProfile = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    // The email was stored exactly as typed — no format check, no
-    // normalisation — so an account could be moved to an address that could
-    // never receive its own password reset.
+    // Validated and normalised, so the account keeps an address that can
+    // receive its own password reset.
     const { name, email } = z
       .object({
         name: z.string().trim().min(1, 'Name cannot be empty').max(100, 'Name is too long').optional(),

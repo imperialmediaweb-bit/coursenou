@@ -28,16 +28,10 @@ class PaymentService {
   /**
    * Claims a provider event, so that only one delivery of it does any work.
    *
-   * Providers retry webhooks until they get a 2xx, and a retry used to create a
-   * second invoice and send a second email. Checking for an existing row first
-   * fixed the ordinary case but not the real one: Stripe can deliver the same
-   * event twice at the same moment, both checks find nothing, and the customer
-   * gets two months for one payment. Money is exactly the wrong place for a
-   * read-then-write race.
-   *
-   * So the invoice row is the claim rather than a record written afterwards.
-   * `providerInvoiceId` is unique, the insert either wins or violates the
-   * constraint, and the database decides — atomically, whatever the ordering.
+   * Providers retry webhooks until they get a 2xx, and may deliver the same
+   * event twice at the same moment. A check-then-insert cannot survive that,
+   * so the invoice row itself is the claim: `providerInvoiceId` is unique, and
+   * whichever delivery inserts first does the work. The others see P2002.
    */
   private async claimEvent(params: {
     userId: string;

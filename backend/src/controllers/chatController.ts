@@ -14,14 +14,11 @@ export const chat = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    // Every route that calls a model is subject to the same ceilings as course
-    // generation. Only generation checked them, so once the month's budget was
-    // spent the tutor, quizzes, flashcards and summaries kept spending.
+    // Every route that calls a model is subject to the AI budget ceilings.
     await assertWithinBudget(String(req.user!._id));
     const user = req.user!;
-    // Bounded because it goes straight to a paid model. The body parser takes
-    // ten megabytes, so without this one request could cost as much as a
-    // thousand ordinary questions.
+    // Bounded: the message is sent to a paid model, and the body parser
+    // otherwise accepts up to ten megabytes.
     const { message } = z
       .object({
         message: z

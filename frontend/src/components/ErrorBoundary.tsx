@@ -1,9 +1,8 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 
 /**
- * Last line of defence: any uncaught render error used to leave the user
- * staring at a blank white page with no hint that anything went wrong.
- * Now they get an explanation and a way out.
+ * Last line of defence: an uncaught render error shows an explanation and a
+ * way out instead of a blank page.
  */
 
 interface Props {

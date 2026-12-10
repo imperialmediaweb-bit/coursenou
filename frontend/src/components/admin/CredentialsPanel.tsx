@@ -5,11 +5,6 @@ import api from '../../services/api';
 /**
  * API keys and credentials, editable here instead of in the hosting dashboard.
  *
- * Everything used to live in environment variables, so changing a Stripe key
- * meant finding the right Railway project, editing a variable and waiting for a
- * redeploy. Someone who bought this to run a business should not have to touch
- * infrastructure to do it.
- *
  * Stored values are encrypted and never sent back — a saved credential shows
  * only enough to recognise which one it is.
  */

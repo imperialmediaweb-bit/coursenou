@@ -118,8 +118,8 @@ class EmailService {
   }
 
   private async send(to: string, subject: string, html: string): Promise<boolean> {
-    // Silence here used to mean a password reset simply never arrived and
-    // nothing anywhere said why. Say it loudly instead.
+    // Log loudly: otherwise a missing SMTP setting just means a password reset
+    // never arrives, with nothing anywhere to say why.
     if (!this.isConfigured) {
       console.error(
         `Email NOT sent to ${to} ("${subject}") — SMTP is not configured. ` +

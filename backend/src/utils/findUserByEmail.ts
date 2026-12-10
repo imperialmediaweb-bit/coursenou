@@ -4,15 +4,11 @@ import prisma from './prisma';
 /**
  * Looks an account up by email address, ignoring case.
  *
- * Addresses were stored and compared exactly as typed, so someone who signed
- * up as Ion@Gmail.com could not sign in as ion@gmail.com, and the same mailbox
- * could hold two accounts. New addresses are now stored in lower case, but
- * existing rows were not rewritten — this lookup finds them either way.
+ * New addresses are stored in lower case; older rows may not be, so the
+ * lookup ignores case either way. One mailbox, one account.
  */
 export function findUserByEmail(email: string): Promise<User | null> {
   return prisma.user.findFirst({
     where: { email: { equals: email.trim(), mode: 'insensitive' } },
   });
 }
-
-export const normaliseEmail = (email: string): string => email.trim().toLowerCase();

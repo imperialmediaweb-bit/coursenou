@@ -13,9 +13,7 @@ export const generateSummary = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    // Every route that calls a model is subject to the same ceilings as course
-    // generation. Only generation checked them, so once the month's budget was
-    // spent the tutor, quizzes, flashcards and summaries kept spending.
+    // Every route that calls a model is subject to the AI budget ceilings.
     await assertWithinBudget(String(req.user!._id));
     const user = req.user!;
 

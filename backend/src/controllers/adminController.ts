@@ -400,9 +400,8 @@ export const createBlog = async (
       throw new AppError('Title and content are required', 400);
     }
 
-    // The editor sends a slug but it used to be ignored and always derived
-    // from the title — so two posts with the same title collided on the unique
-    // index and the admin saw a bare 500.
+    // Honour the slug the editor sends, and de-duplicate it: two posts may
+    // share a title, but not a slug.
     const slug = await uniqueBlogSlug(requestedSlug || title);
 
     const blog = await prisma.blog.create({
@@ -437,8 +436,7 @@ export const updateBlog = async (
     const data: any = {};
     if (title !== undefined) data.title = title;
     if (title !== undefined || requestedSlug !== undefined) {
-      // Renaming a post to an existing title used to violate the unique index
-      // and surface as a 500 in the editor.
+      // A rename can collide with another post's slug; de-duplicate it.
       data.slug = await uniqueBlogSlug(requestedSlug || title, existing.id);
     }
     if (content !== undefined) data.content = content;

@@ -93,12 +93,10 @@ app.use(helmet({
     },
   },
 }));
-// The app and the API share one origin in production, so most requests never
-// need CORS at all. The fallback used to be `true`, which echoes back whatever
-// origin asked — with credentials allowed, that let any website read the
-// responses to requests carrying a signed-in user's cookie. Now only origins
-// that are actually ours are allowed: FRONTEND_URL if the frontend is ever
-// hosted separately, and the Vite dev server outside production.
+// The app and the API share one origin in production, so most requests need
+// no CORS at all. Credentials are allowed, so the allow-list must never echo
+// an arbitrary origin back: only FRONTEND_URL, for a separately hosted
+// frontend, and the Vite dev server outside production.
 const allowedOrigins = [
   process.env.FRONTEND_URL,
   process.env.NODE_ENV !== 'production' ? 'http://localhost:5173' : undefined,

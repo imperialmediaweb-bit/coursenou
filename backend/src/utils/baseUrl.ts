@@ -4,17 +4,10 @@ import type { Request } from 'express';
  * The public origin of the site, for links that leave the app: payment
  * return URLs, email links, the legal pages.
  *
- * Each caller used to work this out for itself, and two of the answers were
- * wrong in ways that only showed in production. The payment controllers
- * interpolated FRONTEND_URL directly, so with it unset Stripe was handed
- * "undefined/billing" as a return URL and refused to open checkout at all.
- * The email and legal-page fallbacks were the literal domain this was built
- * on, so a copy deployed elsewhere would have sent its customers to someone
- * else's site.
- *
- * In order: what the operator configured; the domain Railway assigns to the
- * service, which it sets on its own; the host this request arrived on; and
- * finally the local server, which only a development machine should reach.
+ * Resolved in order: the configured FRONTEND_URL / PUBLIC_URL; the domain
+ * Railway assigns the service; the host the request arrived on; and the local
+ * server, which only a development machine should reach. Never a hardcoded
+ * domain, so a copy deployed elsewhere links to itself.
  */
 export function getBaseUrl(req?: Request): string {
   const configured = process.env.FRONTEND_URL || process.env.PUBLIC_URL;

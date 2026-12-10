@@ -3,14 +3,9 @@ import prisma from './prisma';
 /**
  * Drops an account to the free plan once its subscription has run out.
  *
- * This has to happen on the way *out* as well as on the way in. The auth
- * middleware applied it to every authenticated request, but signing in is not
- * an authenticated request — so the login response carried the stale plan, and
- * the app said "Monthly" while the server refused every paid feature. Two
- * answers to the same question is worse than either answer alone: it produces
- * support mail from customers who cannot tell whether they are paying or not.
- *
- * Mutates and returns the user so callers can use it inline.
+ * Called by the auth middleware and by sign-in, which does not pass through
+ * the middleware, so the plan a user is shown always matches the plan the
+ * server enforces. Mutates and returns the user so callers can use it inline.
  */
 export async function applyPlanExpiry<T extends { id: string; plan: string; planExpiresAt: Date | null }>(
   user: T

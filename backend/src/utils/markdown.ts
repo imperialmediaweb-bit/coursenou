@@ -1,11 +1,9 @@
 /**
  * Minimal Markdown -> HTML renderer for exported documents.
  *
- * The PDF export used to emit lesson text as raw lines wrapped in <p> tags, so
- * learners saw literal `**bold**`, `##` and `- ` markers in the file they
- * downloaded. This mirrors the block structure the web reader already renders
- * (frontend/src/components/course/LessonContent.tsx) so the export matches the
- * app instead of contradicting it.
+ * Mirrors the block structure the web reader renders
+ * (frontend/src/components/course/LessonContent.tsx), so the export matches
+ * what the learner saw in the app.
  *
  * Everything is escaped before any markup is added — lesson bodies come from a
  * language model and must never be treated as trusted HTML.

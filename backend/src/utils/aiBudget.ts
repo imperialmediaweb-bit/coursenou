@@ -4,21 +4,9 @@ import { budgetStatus, userBudgetStatus } from '../services/usageService';
 /**
  * Stops generation once a month's AI budget is spent.
  *
- * "Unlimited courses" on a $9.99 plan is only safe if something eventually says
- * no. Without a ceiling, one determined account — or one loop in someone
- * else's script — runs up a provider bill that arrives weeks later with no
- * warning.
- *
- * There are two ceilings because one is not enough. The platform ceiling stops
- * the bill, but it stops it for everybody: an account looping through
- * generations exhausts the month and every paying customer is refused for the
- * rest of it, which puts the damage on exactly the wrong people. The per-account
- * ceiling bounds the individual, so the platform one is only ever reached by
- * real demand.
- *
- * Set AI_MONTHLY_BUDGET_USD and AI_USER_MONTHLY_BUDGET_USD to switch them on.
- * Left unset there is no ceiling at all, which is worth changing before taking
- * real customers.
+ * Two ceilings: the platform one (AI_MONTHLY_BUDGET_USD) stops the bill, and
+ * the per-account one (AI_USER_MONTHLY_BUDGET_USD) stops a single account from
+ * exhausting the platform budget for everyone else. Each is off when unset.
  */
 export async function assertWithinBudget(userId?: string): Promise<void> {
   const platform = await budgetStatus();

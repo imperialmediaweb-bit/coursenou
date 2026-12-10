@@ -3,10 +3,8 @@ import prisma from '../utils/prisma';
 /**
  * Platform-wide settings the owner controls from the admin panel.
  *
- * The AI provider used to be a per-user preference, which is wrong for this
- * product: the operator pays for the API keys, so the operator decides which
- * model runs. Users had no legitimate reason to switch it — and the control
- * was never rendered anyway, so the field only ever held its default.
+ * The AI provider is an operator decision, not a user preference: the
+ * operator pays for the API keys, so the operator decides which model runs.
  */
 
 export type AiProvider = 'openai' | 'gemini' | 'claude';

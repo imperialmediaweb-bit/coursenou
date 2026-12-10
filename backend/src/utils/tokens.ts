@@ -11,11 +11,9 @@ export interface TokenPayload {
  * Issues an access and a refresh token stamped with the user's current
  * tokenVersion.
  *
- * Signing in, registering and refreshing all minted tokens separately, with no
- * way to revoke any of them: signing out cleared a database field the refresh
- * handler never read, so a stolen refresh token stayed valid for its full seven
- * days whatever the victim did. The version stamped here is what lets
- * invalidateSessions() end all of them at once.
+ * The version is what lets invalidateSessions() revoke every token at once.
+ * A per-token comparison would break when several requests refresh at the
+ * same moment; a shared version does not.
  */
 export function issueTokens(userId: string, tokenVersion: number): {
   accessToken: string;
@@ -35,8 +33,8 @@ export function issueTokens(userId: string, tokenVersion: number): {
 /**
  * Whether a token is still current for this user.
  *
- * Tokens issued before versions existed carry none, and read as version 0 —
- * which every account starts at — so deploying this does not sign anybody out.
+ * A token without a version reads as 0, the starting version of every
+ * account.
  */
 export function isCurrentToken(decoded: TokenPayload, user: { tokenVersion: number }): boolean {
   return (decoded.tv ?? 0) === user.tokenVersion;

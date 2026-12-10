@@ -120,13 +120,9 @@ export const downloadInvoice = async (
       throw new AppError('Not authorized to access this invoice', 403);
     }
 
-    // A printable page rather than a PDF. This used to render through
-    // Puppeteer, which is not available on Railway — the build skips its
-    // browser download — so the route failed in production; and where a
-    // browser did exist, the PDF came back as a Uint8Array that res.send
-    // serialised as JSON, so the "invoice" was a file of numbers. The
-    // certificate and the course export already work this way: the browser
-    // saves the page as a PDF.
+    // Rendered as a printable page that the browser saves as a PDF, like the
+    // certificate and the course export. A headless browser is not available
+    // on the host, so server-side PDF rendering is not an option.
     const esc = (value: string): string =>
       value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const capitalise = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1);

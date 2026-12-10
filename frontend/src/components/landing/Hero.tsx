@@ -121,10 +121,7 @@ function GlowEffect() {
 /**
  * What the platform does, rather than how many people are said to use it.
  *
- * This row used to hold invented avatars, a follower count and a star rating.
- * Anyone evaluating the product checks those first, and a number that cannot be
- * backed by the database costs more trust than it buys. These four are true and
- * verifiable from the product itself.
+ * Every figure here is verifiable from the product itself.
  */
 const CAPABILITIES = [
   { value: '23', label: 'languages' },

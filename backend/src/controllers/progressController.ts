@@ -75,10 +75,8 @@ export const updateProgress = async (
     // Also gives the subtopic count the percentage is calculated against.
     const course = await requireOwnedCourse(courseId, String(user._id));
 
-    // Every lesson that exists, as the "topic-lesson" keys the reader sends.
-    // Anything else is discarded rather than counted: the percentage gates the
-    // certificate, and counting arbitrary strings meant ten invented keys
-    // made any course 100% complete without a lesson being opened.
+    // Only keys naming a lesson that exists ("topic-lesson") are counted. The
+    // percentage gates the certificate, so arbitrary strings must not count.
     const topics = course.topics as unknown as { subtopics: unknown[] }[];
     const lessons = new Set(
       topics.flatMap((topic, t) => topic.subtopics.map((_, s) => `${t}-${s}`))

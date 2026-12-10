@@ -46,8 +46,8 @@ export const createOrder = async (
       throw new AppError('Invalid plan. Must be "monthly" or "yearly"', 400);
     }
 
-    // Razorpay expects paise. This used to send the USD figure straight
-    // through, so a $9.99 plan was billed as 999 paise (about 12 cents).
+    // Razorpay bills in the minor unit of the local currency (paise), not in
+    // US dollars — see LOCAL_PRICES.
     const amount = priceFor('razorpay', plan as 'monthly' | 'yearly').minor;
 
     const credentials = Buffer.from(

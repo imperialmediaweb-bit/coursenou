@@ -115,9 +115,8 @@ export const generateCourse = async (
     const user = req.user!;
     const limits = PLAN_LIMITS[user.plan as keyof typeof PLAN_LIMITS];
 
-    // The topic limit used to be checked only when suggesting topics, so a
-    // free account could skip that step and post twenty topics straight to
-    // generation — four times its plan, each topic a paid model call.
+    // Enforced here as well as at the suggestion step, which a client can
+    // skip by posting topics straight to generation.
     if (topics.length > limits.maxTopics) {
       throw new AppError(
         `Your ${user.plan} plan allows a maximum of ${limits.maxTopics} topics. Please upgrade for more.`,
@@ -203,11 +202,10 @@ export const generateCourse = async (
       return;
     }
 
-    // The count above is a fast early refusal, not the guarantee: several
-    // requests in flight at once all read the same count, all pass, and a
-    // ten-course plan ended up with fifteen. The real check happens here,
-    // in the same transaction as the insert, under a per-user advisory lock
-    // so concurrent requests for one account queue instead of overtaking.
+    // The count above is only a fast early refusal: concurrent requests all
+    // read the same count. The guarantee is this re-check, in the same
+    // transaction as the insert, under a per-user advisory lock so a user's
+    // concurrent requests queue instead of overtaking one another.
     const userId = String(user._id || user.id);
     const course = await prisma.$transaction(async (tx) => {
       if (limits.maxCourses !== Infinity) {
@@ -443,8 +441,7 @@ export const getSharedCourse = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    // The route used to declare ':token' while this read req.params.shareToken,
-    // so the lookup ran with undefined and every share link answered 500.
+    // Must match the parameter name declared in courseRoutes.
     const { shareToken } = req.params;
     if (!shareToken) {
       throw new AppError('Shared course not found', 404);
@@ -570,9 +567,9 @@ export const exportPDF = async (
       throw new AppError('Course not found', 404);
     }
 
-    // A course is private. This route used to be open to anyone holding the
-    // link, because the download is opened in a new tab and cannot send an
-    // Authorization header; a signed token carries that authorisation instead.
+    // A course is private. The download opens in a new tab, which cannot send
+    // an Authorization header, so a short-lived signed token carries the
+    // authorisation instead.
     const sessionUserId = req.user ? String(req.user._id || (req.user as any).id) : null;
     const tokenUserId = verifyDownloadToken(req.query.t, 'pdf', course.id || req.params.id);
     const allowed =
