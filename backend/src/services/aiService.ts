@@ -537,7 +537,9 @@ Student question: ${message}
 
 Provide a clear, helpful response. If the question is unrelated to the course, politely redirect to course topics.`;
 
-    return this.generate(provider, prompt, 'chat', usage);
+    // Summary and flashcards also come through here; only a real chat turn
+    // should get the chat fallback text instead of generated material.
+    return this.generate(provider, prompt, usage?.operation === 'chat' ? 'chat' : undefined, usage);
   }
 }
 
