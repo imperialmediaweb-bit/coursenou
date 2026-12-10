@@ -66,7 +66,7 @@ export default function CertificatePage() {
               <h2 className="text-2xl sm:text-3xl font-bold text-white">
                 Certificate of Completion
               </h2>
-              <p className="text-indigo-200 text-sm mt-1">CourseBit</p>
+              <p className="text-indigo-200 text-sm mt-1">Coursbit</p>
             </div>
 
             <div className="text-center space-y-6">

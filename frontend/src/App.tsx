@@ -8,7 +8,6 @@ import { lazyWithRetry as lazy } from './utils/lazyWithRetry';
 
 // Public pages
 const Landing = lazy(() => import('./pages/Landing'));
-const Home = lazy(() => import('./pages/public/Home'));
 const Login = lazy(() => import('./pages/public/Login'));
 const Register = lazy(() => import('./pages/public/Register'));
 const ForgotPassword = lazy(() => import('./pages/public/ForgotPassword'));

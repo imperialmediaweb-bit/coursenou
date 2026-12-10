@@ -38,7 +38,7 @@ export default function BlogList() {
             Blog
           </h1>
           <p className="text-lg text-prose">
-            Tips, tutorials, and updates from the CourseBit team.
+            Tips, tutorials, and updates from the Coursbit team.
           </p>
         </div>
 

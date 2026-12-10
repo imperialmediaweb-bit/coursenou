@@ -1,27 +1,21 @@
 interface FooterLink {
   label: string;
   href: string;
-  disabled?: boolean;
 }
 
 const productLinks: FooterLink[] = [
   { label: 'Features', href: '#features' },
   { label: 'Pricing', href: '#pricing' },
   { label: 'Blog', href: '/blog' },
-  { label: 'Changelog — Coming soon', href: '#', disabled: true },
 ];
 
 const companyLinks: FooterLink[] = [
-  { label: 'About — Coming soon', href: '#', disabled: true },
   { label: 'Contact', href: '/contact' },
   { label: 'Terms', href: '/terms' },
   { label: 'Privacy', href: '/privacy' },
 ];
 
 const resourceLinks: FooterLink[] = [
-  { label: 'Documentation — Coming soon', href: '#', disabled: true },
-  { label: 'API — Coming soon', href: '#', disabled: true },
-  { label: 'Status — Coming soon', href: '#', disabled: true },
   { label: 'Support', href: '/contact' },
 ];
 
@@ -40,18 +34,12 @@ function FooterColumn({
       <ul className="space-y-0.5">
         {links.map((link) => (
           <li key={link.label}>
-            {link.disabled ? (
-              <span className="block text-sm text-muted/50 py-1 cursor-not-allowed">
-                {link.label}
-              </span>
-            ) : (
-              <a
-                href={link.href}
-                className="block text-sm text-prose hover:text-white transition-colors py-1"
-              >
-                {link.label}
-              </a>
-            )}
+            <a
+              href={link.href}
+              className="block text-sm text-prose hover:text-white transition-colors py-1"
+            >
+              {link.label}
+            </a>
           </li>
         ))}
       </ul>

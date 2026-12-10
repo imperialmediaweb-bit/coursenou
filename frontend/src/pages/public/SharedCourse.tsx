@@ -209,7 +209,7 @@ export default function SharedCourse() {
       <footer className="border-t border-border bg-surface mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center">
           <p className="text-sm text-muted">
-            Generated with CourseBit - AI Course Generator
+            Generated with Coursbit - AI Course Generator
           </p>
         </div>
       </footer>
