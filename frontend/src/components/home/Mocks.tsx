@@ -1,4 +1,4 @@
-import { Peak, Laurel, BookMark } from './Art';
+import { Laurel, BookMark } from './Art';
 
 const NAV = ['Lessons', 'Quizzes', 'Flashcards', 'AI Tutor', 'Certificate', 'Export'];
 
@@ -20,6 +20,7 @@ export function MockLesson({
   progress = 32,
   active = 0,
   tutor = false,
+  image = '/home/mountain.webp',
 }: {
   title?: string;
   lesson?: string;
@@ -27,6 +28,7 @@ export function MockLesson({
   progress?: number;
   active?: number;
   tutor?: boolean;
+  image?: string;
 }) {
   return (
     <div className="flex overflow-hidden rounded-xl bg-ink text-[10px] text-paper shadow-[0_40px_80px_-30px_rgba(0,0,0,0.7)] ring-1 ring-ink-line">
@@ -55,10 +57,10 @@ export function MockLesson({
         <div className="flex gap-3">
           <div className="flex-1">
             <div className="overflow-hidden rounded-md bg-paper-2">
-              <Peak className="block w-full" />
+              <img src={image} alt="" className="block aspect-[3/2] w-full object-cover" loading="lazy" decoding="async" />
             </div>
             <p className="mt-3 text-ink/50">{lesson}</p>
-            <p className="font-serif text-[15px] leading-tight">{heading}</p>
+            <p className="font-serif text-[17px] font-semibold leading-tight">{heading}</p>
             <div className="mt-2">
               <Lines n={3} light />
             </div>
@@ -104,7 +106,7 @@ export function MockQuiz() {
 export function MockCertificate({ course = 'Digital Marketing Essentials' }: { course?: string }) {
   return (
     <div className="rounded-sm bg-[#FFFDF8] p-2 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.6)] ring-1 ring-ink/10">
-      <div className="flex flex-col items-center border border-signal/50 px-4 py-5 text-center text-ink">
+      <div className="flex flex-col items-center border-[3px] border-double border-signal px-4 py-5 text-center text-ink">
         <p className="font-serif text-[15px] leading-tight">
           Certificate
           <br />

@@ -4,6 +4,7 @@ import {
   HowItWorks,
   InsideCourse,
   Exports,
+  KeyFeatures,
   Languages,
   HomePricing,
   Voices,
@@ -29,6 +30,7 @@ export default function Landing() {
         <HomeHero />
         <HowItWorks />
         <InsideCourse />
+        <KeyFeatures />
         <Exports />
         <Languages />
         <HomePricing />

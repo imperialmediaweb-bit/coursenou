@@ -10,10 +10,10 @@ export function HomeNav() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [open, setOpen] = useState(false);
   const links = [
-    ['How it works', '#how'],
-    ['Features', '#inside'],
-    ['Languages', '#languages'],
+    ['Features', '#features'],
     ['Plans', '#pricing'],
+    ['Languages', '#languages'],
+    ['Examples', '#inside'],
   ];
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-ink/75 backdrop-blur-md">
@@ -26,7 +26,7 @@ export function HomeNav() {
           {links.map(([l, h]) => (
             <a key={h} href={h} className="transition-colors hover:text-paper">{l}</a>
           ))}
-          <Link to="/blog" className="transition-colors hover:text-paper">Blog</Link>
+          <Link to="/blog" className="transition-colors hover:text-paper">Resources</Link>
         </div>
         <div className="hidden items-center gap-6 md:flex">
           {isAuthenticated ? (
@@ -125,21 +125,21 @@ function Desk() {
 
   return (
     <div
-      className="relative mx-auto h-[360px] w-full max-w-[640px] [perspective:1400px] sm:h-[440px]"
+      className="relative mx-auto h-[340px] w-full max-w-[720px] [perspective:1400px] sm:h-[480px]"
       onMouseMove={onMove}
       onMouseLeave={() => {
         mx.set(0);
         my.set(0);
       }}
     >
-      <motion.div style={{ rotateX: rotX, rotateY: rotY }} className="relative h-full w-full [transform-style:preserve-3d]">
-        <motion.div style={{ x: far }} {...enter(0.55, 6)} className="absolute right-0 top-4 w-[30%]">
+      <motion.div style={{ rotateX: rotX, rotateY: rotY }} className="relative h-full w-full">
+        <motion.div style={{ x: far }} {...enter(0.55, 5)} className="absolute right-0 top-6 w-[31%]">
           <MockCertificate />
         </motion.div>
-        <motion.div style={{ x: far }} {...enter(0.4, 4)} className="absolute right-[20%] top-10 w-[30%]">
+        <motion.div style={{ x: far }} {...enter(0.4, 3)} className="absolute right-[13%] top-16 z-10 hidden w-[27%] sm:block">
           <MockQuiz />
         </motion.div>
-        <motion.div style={{ x: near }} {...enter(0.2, -4)} className="absolute bottom-6 left-0 w-[74%] rounded-2xl bg-[#26231F] p-2.5 shadow-[0_50px_90px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
+        <motion.div style={{ x: near }} {...enter(0.2, -3)} className="absolute bottom-2 left-0 z-20 w-[64%] rounded-2xl bg-[#26231F] p-2.5 shadow-[0_50px_90px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
           <MockLesson />
         </motion.div>
       </motion.div>
@@ -152,10 +152,10 @@ const CHECKS = ['Written lessons', 'Quizzes', 'Flashcards', 'AI tutor', 'Certifi
 export default function HomeHero() {
   return (
     <section className="relative overflow-hidden bg-ink pt-[72px]">
-      <div className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 pb-16 pt-20 md:px-10 md:pt-28 lg:grid-cols-[1fr_1.1fr]">
+      <div className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 pb-16 pt-20 md:px-10 md:pt-28 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
-          <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.3em] text-paper/60">AI course creator</p>
-          <h1 className="font-serif text-[clamp(3.1rem,6.6vw,6rem)] leading-[0.98] tracking-[-0.015em] text-paper">
+          <p className="mb-6 font-mono text-[12px] uppercase tracking-[0.25em] text-paper/80">AI course creator</p>
+          <h1 className="font-serif text-[clamp(3rem,6vw,5.6rem)] font-medium leading-[0.98] tracking-[-0.015em] text-paper">
             <MaskLines
               lines={[
                 'Any subject.',
@@ -166,8 +166,9 @@ export default function HomeHero() {
               ]}
             />
           </h1>
-          <p className="mt-7 max-w-md font-grotesk text-lg leading-relaxed text-paper/65">
-            One sentence in. Lessons, quizzes and a certificate out.
+          <p className="mt-7 max-w-[30rem] font-grotesk text-lg leading-relaxed text-paper/75">
+            Turn any topic into a complete online course with lessons, illustrations, quizzes, flashcards, an AI tutor,
+            certificates and export to PDF, PowerPoint or audio — in 23 languages.
           </p>
           <div className="mt-10">
             <TopicForm />
