@@ -48,7 +48,7 @@ export const exportAdminCSV = async (
     // Build CSV
     const headers = 'Date,User,Email,Amount,Currency,Plan,Provider,Status';
     const rows = invoices.map((invoice) => {
-      const invoiceUser = invoice.user as any;
+      const invoiceUser = invoice.user;
       const date = new Date(invoice.createdAt).toISOString().split('T')[0];
       const userName = invoiceUser?.name || 'N/A';
       const email = invoiceUser?.email || 'N/A';

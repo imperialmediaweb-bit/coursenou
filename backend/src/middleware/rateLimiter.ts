@@ -1,4 +1,5 @@
 import rateLimit from 'express-rate-limit';
+import type { AuthRequest } from './auth';
 
 /**
  * Every ceiling is overridable so it can be tuned for a deployment (or lifted
@@ -70,5 +71,5 @@ export const aiLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req: any) => req.user?._id?.toString() || req.ip,
+  keyGenerator: (req: AuthRequest) => req.user?._id || req.ip || 'unknown',
 });

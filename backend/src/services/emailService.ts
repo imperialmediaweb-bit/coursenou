@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { getBaseUrl } from '../utils/baseUrl';
+import { errorMessage } from '../utils/errorMessage';
 
 /**
  * Anything interpolated into an email body can come from a user (their name,
@@ -137,8 +138,8 @@ class EmailService {
         text: htmlToText(html),
       });
       return true;
-    } catch (error: any) {
-      console.error(`Email send failed (${subject} -> ${to}):`, error.message);
+    } catch (error) {
+      console.error(`Email send failed (${subject} -> ${to}):`, errorMessage(error));
       // Don't crash the request
       return false;
     }
@@ -152,8 +153,8 @@ class EmailService {
     try {
       await this.getTransporter().verify();
       return { ok: true };
-    } catch (error: any) {
-      return { ok: false, error: error.message || 'Connection failed' };
+    } catch (error) {
+      return { ok: false, error: errorMessage(error) || 'Connection failed' };
     }
   }
 
@@ -362,8 +363,8 @@ class EmailService {
         html,
         text: htmlToText(html),
       });
-    } catch (error: any) {
-      console.error('Contact notification failed:', error.message);
+    } catch (error) {
+      console.error('Contact notification failed:', errorMessage(error));
     }
   }
 

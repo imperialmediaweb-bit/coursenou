@@ -5,6 +5,8 @@ import { AppError } from '../utils/AppError';
 import prisma from '../utils/prisma';
 import { PLAN_LIMITS } from '../utils/planLimits';
 import { getDemoCourse, storeDemoCourse } from '../utils/demoStore';
+import { courseTopics } from '../types/course';
+import { Prisma } from '@prisma/client';
 
 export const duplicateCourse = async (
   req: AuthRequest,
@@ -55,9 +57,9 @@ export const duplicateCourse = async (
     }
 
     // Deep copy topics
-    const topicsCopy = (course.topics as any[]).map((topic) => ({
+    const topicsCopy = courseTopics(course.topics).map((topic) => ({
       title: topic.title,
-      subtopics: topic.subtopics.map((subtopic: any) => ({
+      subtopics: topic.subtopics.map((subtopic) => ({
         title: subtopic.title,
         content: subtopic.content,
         imageUrl: subtopic.imageUrl,
@@ -71,7 +73,7 @@ export const duplicateCourse = async (
         title: `${course.title} (Copy)`,
         language: course.language,
         type: course.type,
-        topics: topicsCopy as any,
+        topics: topicsCopy as unknown as Prisma.InputJsonValue,
         shareToken: uuidv4(),
       },
     });

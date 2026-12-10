@@ -6,6 +6,7 @@ import prisma from '../utils/prisma';
 import { paymentService } from '../services/paymentService';
 import { priceFor } from '../utils/planLimits';
 import { rawBody, parsedBody, signaturesMatch } from '../utils/webhook';
+import { errorMessage } from '../utils/errorMessage';
 
 const assertRazorpayConfigured = (): void => {
   if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
@@ -27,8 +28,8 @@ const fetchRazorpayOrder = async (orderId: string): Promise<any | null> => {
     });
     if (!response.ok) return null;
     return await response.json();
-  } catch (error: any) {
-    console.error('Failed to fetch Razorpay order:', error.message || error);
+  } catch (error) {
+    console.error('Failed to fetch Razorpay order:', errorMessage(error));
     return null;
   }
 };

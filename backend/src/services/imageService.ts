@@ -1,4 +1,5 @@
 import OpenAI from 'openai';
+import { errorMessage } from '../utils/errorMessage';
 
 class ImageService {
   async searchImage(query: string): Promise<string | null> {
@@ -7,8 +8,8 @@ class ImageService {
       try {
         const result = await this.searchPixabay(query);
         if (result) return result;
-      } catch (error: any) {
-        console.error('Pixabay search failed:', error.message);
+      } catch (error) {
+        console.error('Pixabay search failed:', errorMessage(error));
       }
     }
 
@@ -17,8 +18,8 @@ class ImageService {
       try {
         const result = await this.searchUnsplash(query);
         if (result) return result;
-      } catch (error: any) {
-        console.error('Unsplash search failed:', error.message);
+      } catch (error) {
+        console.error('Unsplash search failed:', errorMessage(error));
       }
     }
 
@@ -26,8 +27,8 @@ class ImageService {
     if (process.env.OPENAI_API_KEY && process.env.USE_DALLE_IMAGES === 'true') {
       try {
         return await this.generateWithDallE(query);
-      } catch (error: any) {
-        console.error('DALL-E generation failed:', error.message);
+      } catch (error) {
+        console.error('DALL-E generation failed:', errorMessage(error));
       }
     }
 
@@ -63,7 +64,7 @@ class ImageService {
     const response = await fetch(url);
     if (!response.ok) return null;
 
-    const data: any = await response.json();
+    const data = (await response.json()) as { hits?: { webformatURL: string }[] };
     if (data.hits && data.hits.length > 0) {
       const idx = Math.floor(Math.random() * Math.min(5, data.hits.length));
       return data.hits[idx].webformatURL;
@@ -79,7 +80,7 @@ class ImageService {
 
     if (!response.ok) return null;
 
-    const data: any = await response.json();
+    const data = (await response.json()) as { results?: { urls: { regular: string } }[] };
     if (data.results && data.results.length > 0) {
       return data.results[0].urls.regular;
     }

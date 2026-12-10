@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import prisma from './prisma';
 import { DEFAULT_LEGAL_PAGES } from './legalPages';
+import { errorMessage } from './errorMessage';
 
 /**
  * Creates the legal pages if they are missing. /terms and /privacy were
@@ -20,8 +21,8 @@ export async function seedLegalPages(): Promise<void> {
         update: { content: page.content },
       });
       console.log(`Seeded legal page: /${page.slug}`);
-    } catch (error: any) {
-      console.error(`Failed to seed /${page.slug}:`, error.message);
+    } catch (error) {
+      console.error(`Failed to seed /${page.slug}:`, errorMessage(error));
     }
   }
 }
@@ -44,7 +45,7 @@ export async function seedDemoAccount(): Promise<void> {
     }});
 
     console.log('Demo account seeded: demo@coursbit.com / demo123456');
-  } catch (error: any) {
-    console.error('Demo seed failed:', error.message);
+  } catch (error) {
+    console.error('Demo seed failed:', errorMessage(error));
   }
 }

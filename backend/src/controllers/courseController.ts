@@ -16,6 +16,7 @@ import { getAiProvider } from '../services/settingsService';
 import { assertWithinBudget } from '../utils/aiBudget';
 import { createDownloadToken, verifyDownloadToken } from '../utils/downloadToken';
 import { requireOwnedCourse } from '../utils/courseAccess';
+import { errorMessage } from '../utils/errorMessage';
 
 const generateTopicsSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200),
@@ -153,8 +154,8 @@ export const generateCourse = async (
         title,
         { userId: String(user._id || user.id), operation: 'lesson' }
       );
-    } catch (aiError: any) {
-      console.error('Course generation failed:', aiError.message);
+    } catch (aiError) {
+      console.error('Course generation failed:', errorMessage(aiError));
       throw new AppError('Failed to generate course content. Please try again.', 500);
     }
 
@@ -315,7 +316,7 @@ export const deleteCourse = async (
       throw new AppError('Course not found', 404);
     }
 
-    if (course.userId !== String(req.user!._id || (req.user as any).id)) {
+    if (course.userId !== req.user!._id) {
       throw new AppError('Not authorized to delete this course', 403);
     }
 
@@ -521,7 +522,7 @@ export const getDownloadToken = async (
   try {
     const format = req.query.format === 'ppt' ? 'ppt' : 'pdf';
     const user = req.user!;
-    const userId = String(user._id || (user as any).id);
+    const userId = user._id;
 
     let course: any = getDemoCourse(req.params.id);
     if (!course) {
@@ -570,7 +571,7 @@ export const exportPDF = async (
     // A course is private. The download opens in a new tab, which cannot send
     // an Authorization header, so a short-lived signed token carries the
     // authorisation instead.
-    const sessionUserId = req.user ? String(req.user._id || (req.user as any).id) : null;
+    const sessionUserId = req.user ? req.user._id : null;
     const tokenUserId = verifyDownloadToken(req.query.t, 'pdf', course.id || req.params.id);
     const allowed =
       course.userId === 'demo-user-id-001' ||
@@ -611,7 +612,7 @@ export const exportPPT = async (
       if (!user) {
         throw new AppError('This download link is invalid or has expired.', 403);
       }
-      const userId = String(user._id || (user as any).id);
+      const userId = user._id;
       if (course.userId !== userId && userId !== 'demo-user-id-001') {
         throw new AppError('Not authorized to export this course', 403);
       }

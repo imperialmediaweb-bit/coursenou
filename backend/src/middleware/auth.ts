@@ -1,3 +1,4 @@
+import type { User } from '@prisma/client';
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { AppError } from '../utils/AppError';
@@ -5,8 +6,14 @@ import { applyPlanExpiry } from '../utils/planExpiry';
 import { isCurrentToken, TokenPayload } from '../utils/tokens';
 import prisma from '../utils/prisma';
 
+/**
+ * The signed-in user, as handlers see it. `_id` mirrors `id` so the demo
+ * account — which has no database row — and real accounts are read the same way.
+ */
+export type RequestUser = User & { _id: string };
+
 export interface AuthRequest extends Request {
-  user?: any;
+  user?: RequestUser;
 }
 
 export const authMiddleware = async (
@@ -57,7 +64,7 @@ export const authMiddleware = async (
     await applyPlanExpiry(user);
 
     // Alias _id to id so all controllers work identically for real and demo users
-    req.user = { ...user, _id: user.id } as any;
+    req.user = { ...user, _id: user.id };
     next();
   } catch (error) {
     if (error instanceof AppError) {
@@ -95,7 +102,7 @@ export const optionalAuth = async (
     const decoded = jwt.verify(authHeader.substring(7), process.env.JWT_SECRET!) as TokenPayload;
     const user = await prisma.user.findUnique({ where: { id: decoded.userId } });
     if (user && isCurrentToken(decoded, user)) {
-      req.user = { ...user, _id: user.id } as any;
+      req.user = { ...user, _id: user.id };
     }
   } catch {
     // An unusable token is treated as no token; the handler decides.
@@ -115,7 +122,7 @@ export const adminMiddleware = async (
     }
 
     // Always check role from DB, not from token
-    const id = String(req.user._id || (req.user as any).id);
+    const id = req.user._id;
     const user = await prisma.user.findUnique({ where: { id }, select: { role: true } });
     if (!user || user.role !== 'admin') {
       throw new AppError('Admin access required', 403);
@@ -135,7 +142,7 @@ export const planMiddleware = (requiredPlan: 'monthly' | 'yearly') => {
       }
 
       // Check plan from DB
-      const id = String(req.user._id || (req.user as any).id);
+      const id = req.user._id;
       const user = await prisma.user.findUnique({ where: { id }, select: { plan: true, planExpiresAt: true } });
       if (!user) {
         throw new AppError('User not found', 404);

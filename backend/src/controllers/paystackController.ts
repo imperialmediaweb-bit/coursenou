@@ -7,6 +7,7 @@ import prisma from '../utils/prisma';
 import { paymentService } from '../services/paymentService';
 import { priceFor } from '../utils/planLimits';
 import { rawBody, parsedBody, signaturesMatch } from '../utils/webhook';
+import type { PaystackInitializeData, PaystackResponse, PaystackTransaction } from '../types/providers';
 
 const assertPaystackConfigured = (): void => {
   if (!process.env.PAYSTACK_SECRET_KEY) {
@@ -51,7 +52,7 @@ export const initialize = async (
       }
     );
 
-    const data: any = await response.json();
+    const data = (await response.json()) as PaystackResponse<PaystackInitializeData>;
 
     if (!data.status) {
       throw new AppError('Failed to initialize Paystack transaction', 500);
@@ -85,7 +86,7 @@ export const verify = async (
       }
     );
 
-    const data: any = await response.json();
+    const data = (await response.json()) as PaystackResponse<PaystackTransaction>;
 
     if (!data.status || data.data.status !== 'success') {
       throw new AppError('Payment verification failed', 400);

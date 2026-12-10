@@ -7,6 +7,7 @@ import prisma from '../utils/prisma';
 import { aiService } from '../services/aiService';
 import { getDemoCourse } from '../utils/demoStore';
 import { getAiProvider } from '../services/settingsService';
+import { courseTopics } from '../types/course';
 
 export const chat = async (
   req: AuthRequest,
@@ -63,7 +64,7 @@ export const chat = async (
 
     // Build context string from course topics/subtopics content
     let context = '';
-    for (const topic of course.topics as any[]) {
+    for (const topic of courseTopics(course.topics)) {
       context += `Topic: ${topic.title}\n`;
       for (const subtopic of topic.subtopics) {
         context += `  ${subtopic.title}: ${subtopic.content}\n`;

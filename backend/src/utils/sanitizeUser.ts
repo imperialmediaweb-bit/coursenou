@@ -1,15 +1,8 @@
 /**
- * Strips the fields that must never leave the server.
- *
- * Register and login each removed these inline, but `GET /auth/me` and the
- * profile update did not — so the browser received the bcrypt password hash
- * and, worse, the refresh token, which is the long-lived credential that is
- * supposed to exist only in an httpOnly cookie. Anything able to read a
- * response body (an injected script, a browser extension, a logging proxy)
- * could take a seven-day session from it.
- *
- * One function, used everywhere a user is returned, so the list cannot drift
- * apart again.
+ * Strips the fields that must never leave the server: the password hash, the
+ * refresh token (which is meant to exist only in an httpOnly cookie) and the
+ * reset token. Used everywhere a user is returned, so the list stays in one
+ * place.
  */
 
 const SENSITIVE = [
@@ -19,15 +12,17 @@ const SENSITIVE = [
   'resetPasswordExpires',
 ] as const;
 
-export function sanitizeUser<T extends Record<string, any>>(user: T): Omit<T, (typeof SENSITIVE)[number]> {
-  const safe = { ...user };
+type Sanitized<T> = Omit<T, (typeof SENSITIVE)[number]>;
+
+export function sanitizeUser<T extends object>(user: T): Sanitized<T> {
+  const safe = { ...user } as Record<string, unknown>;
   for (const field of SENSITIVE) {
-    delete (safe as any)[field];
+    delete safe[field];
   }
-  return safe as Omit<T, (typeof SENSITIVE)[number]>;
+  return safe as Sanitized<T>;
 }
 
 /** The same, for a list of users. */
-export function sanitizeUsers<T extends Record<string, any>>(users: T[]) {
+export function sanitizeUsers<T extends object>(users: T[]): Sanitized<T>[] {
   return users.map(sanitizeUser);
 }

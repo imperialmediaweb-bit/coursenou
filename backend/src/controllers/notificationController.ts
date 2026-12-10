@@ -4,9 +4,9 @@ import { AppError } from '../utils/AppError';
 import prisma from '../utils/prisma';
 
 const isDemo = (req: AuthRequest): boolean =>
-  String(req.user!._id || (req.user as any).id) === 'demo-user-id-001';
+  req.user!._id === 'demo-user-id-001';
 
-const userId = (req: AuthRequest): string => String(req.user!._id || (req.user as any).id);
+const userId = (req: AuthRequest): string => req.user!._id;
 
 export const listNotifications = async (
   req: AuthRequest,

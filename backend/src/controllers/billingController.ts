@@ -208,7 +208,7 @@ export const reconcile = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const userId = String(req.user!._id || (req.user as any).id);
+    const userId = req.user!._id;
     if (userId === 'demo-user-id-001') {
       res.json({ success: true, data: { activated: false, reason: 'Demo account' } });
       return;

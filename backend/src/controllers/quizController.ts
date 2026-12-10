@@ -7,6 +7,8 @@ import { aiService } from '../services/aiService';
 import { getDemoCourse } from '../utils/demoStore';
 import { notificationService } from '../services/notificationService';
 import { getAiProvider } from '../services/settingsService';
+import { StoredQuizQuestion, courseTopics } from '../types/course';
+import { Prisma } from '@prisma/client';
 
 export const generateQuiz = async (
   req: AuthRequest,
@@ -25,9 +27,9 @@ export const generateQuiz = async (
       const demoCourse = getDemoCourse(courseId);
       let courseContent = '';
       if (demoCourse) {
-        courseContent = demoCourse.topics
-          .map((topic: any) =>
-            topic.subtopics.map((subtopic: any) => subtopic.content).join('\n')
+        courseContent = courseTopics(demoCourse.topics)
+          .map((topic) =>
+            topic.subtopics.map((subtopic) => subtopic.content).join('\n')
           )
           .join('\n');
       } else {
@@ -58,9 +60,9 @@ export const generateQuiz = async (
     }
 
     // Build course content string from all topics/subtopics
-    const courseContent = (course.topics as any[])
+    const courseContent = courseTopics(course.topics)
       .map((topic) =>
-        topic.subtopics.map((subtopic: any) => subtopic.content).join('\n')
+        topic.subtopics.map((subtopic) => subtopic.content).join('\n')
       )
       .join('\n');
 
@@ -80,14 +82,14 @@ export const generateQuiz = async (
         userId: req.user!._id as string,
         courseId: course.id,
         language: course.language,
-        questions: questions as any,
+        questions: questions as unknown as Prisma.InputJsonValue,
         score: null,
         passed: false,
         completedAt: null,
       },
       update: {
         language: course.language,
-        questions: questions as any,
+        questions: questions as unknown as Prisma.InputJsonValue,
         score: null,
         passed: false,
         completedAt: null,
@@ -151,11 +153,11 @@ export const submitQuiz = async (
     }
 
     const { answers } = req.body;
-    if (!Array.isArray(answers) || !answers.every((a: any) => typeof a === 'number')) {
+    if (!Array.isArray(answers) || !answers.every((a: unknown) => typeof a === 'number')) {
       throw new AppError('Answers must be an array of numbers', 400);
     }
 
-    const questions = quiz.questions as any[];
+    const questions = quiz.questions as unknown as StoredQuizQuestion[];
     let correct = 0;
     questions.forEach((question, index) => {
       if (answers[index] === question.correctAnswer) {

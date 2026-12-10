@@ -1,3 +1,4 @@
+import { Prisma, type User } from '@prisma/client';
 import prisma from '../utils/prisma';
 import { emailService } from './emailService';
 import { notificationService } from './notificationService';
@@ -57,9 +58,9 @@ class PaymentService {
         },
       });
       return true;
-    } catch (error: any) {
+    } catch (error) {
       // P2002 is the unique violation: someone else already claimed this event.
-      if (error?.code === 'P2002') {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         console.log(`Skipping duplicate ${params.provider} event ${params.key}`);
         return false;
       }
@@ -76,7 +77,7 @@ class PaymentService {
     currency: string;
     receiptUrl?: string;
     eventId?: string;
-  }): Promise<any> {
+  }): Promise<User> {
     const { userId, plan, provider, providerId, amount, currency, receiptUrl, eventId } =
       params;
 
@@ -96,12 +97,12 @@ class PaymentService {
       receiptUrl,
       key: eventId || providerId,
     });
-    if (!claimed) return user as any;
+    if (!claimed) return user;
 
     const planExpiresAt = extendFrom(user.planExpiresAt, plan);
 
     // Save provider subscription ID
-    const providerData: any = { plan, planExpiresAt };
+    const providerData: Prisma.UserUpdateInput = { plan, planExpiresAt };
     switch (provider) {
       case 'stripe':
         providerData.stripeSubscriptionId = providerId;
@@ -156,7 +157,7 @@ class PaymentService {
       notificationService.subscriptionActivated(user.id, plan, planExpiresAt),
     ]);
 
-    return updatedUser as any;
+    return updatedUser;
   }
 
   async cancelSubscription(userId: string, provider: string): Promise<void> {

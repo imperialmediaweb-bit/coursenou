@@ -1,4 +1,5 @@
 import prisma from '../utils/prisma';
+import { errorMessage } from '../utils/errorMessage';
 
 /**
  * What each generated course actually costs.
@@ -68,8 +69,8 @@ export async function recordUsage(usage: UsageRecord): Promise<void> {
         costUsd: priceOf(usage.model, usage.inputTokens, usage.outputTokens),
       },
     });
-  } catch (error: any) {
-    console.error('Could not record AI usage:', error.message || error);
+  } catch (error) {
+    console.error('Could not record AI usage:', errorMessage(error));
   }
 }
 

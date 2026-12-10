@@ -2,6 +2,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import OpenAI from 'openai';
 import Anthropic from '@anthropic-ai/sdk';
 import { recordUsage } from './usageService';
+import { errorMessage } from '../utils/errorMessage';
 
 type AIProvider = 'gemini' | 'openai' | 'claude';
 
@@ -65,12 +66,12 @@ class AIService {
   private async callWithRetry<T>(fn: () => Promise<T>, retries = 1): Promise<T> {
     try {
       return await fn();
-    } catch (error: any) {
+    } catch (error) {
       if (retries > 0) {
         await new Promise((r) => setTimeout(r, 1000));
         return this.callWithRetry(fn, retries - 1);
       }
-      throw new Error(`AI generation failed: ${error.message || 'Unknown error'}`);
+      throw new Error(`AI generation failed: ${errorMessage(error) || 'Unknown error'}`);
     }
   }
 
@@ -78,7 +79,7 @@ class AIService {
     const model = this.getGemini();
     const result = await model.generateContent(prompt);
     const response = result.response;
-    const usage = (response as any).usageMetadata || {};
+    const usage = response.usageMetadata ?? { promptTokenCount: 0, candidatesTokenCount: 0 };
     return {
       text: response.text(),
       provider: 'gemini',
@@ -171,8 +172,8 @@ class AIService {
           }
 
           return result.text;
-        } catch (error: any) {
-          console.error(`AI provider ${p} failed:`, error.message || error);
+        } catch (error) {
+          console.error(`AI provider ${p} failed:`, errorMessage(error));
           // Continue to next provider
         }
       }
@@ -396,8 +397,8 @@ IMAGE: <search query>`;
         const lesson = this.parseLesson(raw, courseTitle, topicTitle, subtopic);
         // A stub response is worse than a retry — a real lesson is long.
         if (lesson.content.length >= 400) return lesson;
-      } catch (err: any) {
-        console.error(`Lesson "${subtopic}" attempt ${attempt + 1} failed:`, err.message || err);
+      } catch (err) {
+        console.error(`Lesson "${subtopic}" attempt ${attempt + 1} failed:`, errorMessage(err));
       }
     }
 

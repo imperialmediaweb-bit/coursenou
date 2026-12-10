@@ -1,3 +1,4 @@
+import { errorMessage } from '../utils/errorMessage';
 /**
  * Tries a credential against the provider rather than merely noting it is
  * present.
@@ -33,8 +34,8 @@ async function checkOpenAI(): Promise<CredentialCheck> {
       return { group: 'ai', ok: false, message: 'OpenAI rejected this key.' };
     }
     return { group: 'ai', ok: false, message: `OpenAI answered ${res.status}.` };
-  } catch (error: any) {
-    return { group: 'ai', ok: false, message: `Could not reach OpenAI: ${error.message}` };
+  } catch (error) {
+    return { group: 'ai', ok: false, message: `Could not reach OpenAI: ${errorMessage(error)}` };
   }
 }
 
@@ -46,8 +47,8 @@ async function checkGemini(): Promise<CredentialCheck> {
     );
     if (res.ok) return { group: 'ai', ok: true, message: 'Gemini key works.' };
     return { group: 'ai', ok: false, message: `Gemini rejected this key (${res.status}).` };
-  } catch (error: any) {
-    return { group: 'ai', ok: false, message: `Could not reach Gemini: ${error.message}` };
+  } catch (error) {
+    return { group: 'ai', ok: false, message: `Could not reach Gemini: ${errorMessage(error)}` };
   }
 }
 
@@ -62,8 +63,8 @@ async function checkClaude(): Promise<CredentialCheck> {
     });
     if (res.ok) return { group: 'ai', ok: true, message: 'Claude key works.' };
     return { group: 'ai', ok: false, message: `Claude rejected this key (${res.status}).` };
-  } catch (error: any) {
-    return { group: 'ai', ok: false, message: `Could not reach Claude: ${error.message}` };
+  } catch (error) {
+    return { group: 'ai', ok: false, message: `Could not reach Claude: ${errorMessage(error)}` };
   }
 }
 
@@ -74,7 +75,7 @@ async function checkStripe(): Promise<CredentialCheck> {
     const res = await fetch('https://api.stripe.com/v1/account', {
       headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` },
     });
-    const body: any = await res.json();
+    const body = (await res.json()) as { email?: string; error?: { message?: string } };
 
     if (!res.ok) {
       return { group: 'stripe', ok: false, message: body?.error?.message || `Stripe answered ${res.status}.` };
@@ -96,8 +97,8 @@ async function checkStripe(): Promise<CredentialCheck> {
       message: `Connected to Stripe${body?.email ? ` as ${body.email}` : ''}.`,
       detail: notes.length ? `Still to do: ${notes.join('; ')}.` : undefined,
     };
-  } catch (error: any) {
-    return { group: 'stripe', ok: false, message: `Could not reach Stripe: ${error.message}` };
+  } catch (error) {
+    return { group: 'stripe', ok: false, message: `Could not reach Stripe: ${errorMessage(error)}` };
   }
 }
 
@@ -124,7 +125,7 @@ async function checkPayPal(): Promise<CredentialCheck> {
       },
       body: 'grant_type=client_credentials',
     });
-    const body: any = await res.json();
+    const body = (await res.json()) as { access_token?: string; error_description?: string };
 
     if (!res.ok || !body.access_token) {
       return { group: 'paypal', ok: false, message: body?.error_description || 'PayPal rejected these credentials.' };
@@ -147,8 +148,8 @@ async function checkPayPal(): Promise<CredentialCheck> {
       message: 'Connected to PayPal.',
       detail: notes.length ? `Still to do: ${notes.join('; ')}.` : undefined,
     };
-  } catch (error: any) {
-    return { group: 'paypal', ok: false, message: `Could not reach PayPal: ${error.message}` };
+  } catch (error) {
+    return { group: 'paypal', ok: false, message: `Could not reach PayPal: ${errorMessage(error)}` };
   }
 }
 
@@ -165,8 +166,8 @@ async function checkRazorpay(): Promise<CredentialCheck> {
     });
     if (res.ok) return { group: 'razorpay', ok: true, message: 'Razorpay credentials work.' };
     return { group: 'razorpay', ok: false, message: `Razorpay rejected these credentials (${res.status}).` };
-  } catch (error: any) {
-    return { group: 'razorpay', ok: false, message: `Could not reach Razorpay: ${error.message}` };
+  } catch (error) {
+    return { group: 'razorpay', ok: false, message: `Could not reach Razorpay: ${errorMessage(error)}` };
   }
 }
 
@@ -178,8 +179,8 @@ async function checkPaystack(): Promise<CredentialCheck> {
     });
     if (res.ok) return { group: 'paystack', ok: true, message: 'Paystack key works.' };
     return { group: 'paystack', ok: false, message: `Paystack rejected this key (${res.status}).` };
-  } catch (error: any) {
-    return { group: 'paystack', ok: false, message: `Could not reach Paystack: ${error.message}` };
+  } catch (error) {
+    return { group: 'paystack', ok: false, message: `Could not reach Paystack: ${errorMessage(error)}` };
   }
 }
 
@@ -208,8 +209,8 @@ async function checkImages(): Promise<CredentialCheck> {
       );
       if (res.ok) return { group: 'images', ok: true, message: 'Pixabay key works.' };
       return { group: 'images', ok: false, message: `Pixabay rejected this key (${res.status}).` };
-    } catch (error: any) {
-      return { group: 'images', ok: false, message: `Could not reach Pixabay: ${error.message}` };
+    } catch (error) {
+      return { group: 'images', ok: false, message: `Could not reach Pixabay: ${errorMessage(error)}` };
     }
   }
   return { group: 'images', ok: true, message: 'An Unsplash key is set.' };

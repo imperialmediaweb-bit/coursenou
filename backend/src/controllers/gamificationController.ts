@@ -23,7 +23,7 @@ function calculateLevel(xp: number): number {
 
 export const getStats = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const userId = String(req.user!._id || (req.user as any).id);
+    const userId = req.user!._id;
 
     if (userId === 'demo-user-id-001') {
       const demoStats = {
@@ -54,7 +54,7 @@ export const getStats = async (req: AuthRequest, res: Response, next: NextFuncti
 
 export const addXP = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const userId = String(req.user!._id || (req.user as any).id);
+    const userId = req.user!._id;
     const { action } = req.body;
 
     if (!action || !XP_VALUES[action as keyof typeof XP_VALUES]) {

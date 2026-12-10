@@ -1,5 +1,6 @@
 import prisma from '../utils/prisma';
 import { getSiteSettings } from './siteSettings';
+import { errorMessage } from '../utils/errorMessage';
 
 /**
  * What each URL should say about itself.
@@ -225,8 +226,8 @@ export async function publicPaths(): Promise<{ path: string; lastModified?: Date
     for (const post of posts) {
       paths.push({ path: `/blog/${post.slug}`, lastModified: post.updatedAt, priority: 0.7 });
     }
-  } catch (error: any) {
-    console.error('Could not list posts for the sitemap:', error.message || error);
+  } catch (error) {
+    console.error('Could not list posts for the sitemap:', errorMessage(error));
   }
 
   return paths;

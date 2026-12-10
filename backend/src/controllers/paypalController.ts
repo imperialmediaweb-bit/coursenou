@@ -5,6 +5,8 @@ import { getBaseUrl } from '../utils/baseUrl';
 import prisma from '../utils/prisma';
 import { paymentService } from '../services/paymentService';
 import { priceFor } from '../utils/planLimits';
+import { errorMessage } from '../utils/errorMessage';
+import type { PayPalSubscription, PayPalTokenResponse, PayPalVerifyResponse } from '../types/providers';
 
 /**
  * Fails loudly and clearly when the provider has no credentials. Without this
@@ -39,7 +41,7 @@ const getPayPalAccessToken = async (): Promise<string> => {
     body: 'grant_type=client_credentials',
   });
 
-  const data: any = await response.json();
+  const data = (await response.json()) as PayPalTokenResponse;
   return data.access_token;
 };
 
@@ -93,9 +95,9 @@ export const createSubscription = async (
       }),
     });
 
-    const data: any = await response.json();
+    const data = (await response.json()) as PayPalSubscription;
     const approvalLink = data.links?.find(
-      (link: any) => link.rel === 'approve'
+      (link) => link.rel === 'approve'
     );
 
     if (!approvalLink) {
@@ -134,7 +136,7 @@ export const capture = async (
       }
     );
 
-    const subscription: any = await response.json();
+    const subscription = (await response.json()) as PayPalSubscription;
 
     if (subscription.status !== 'ACTIVE') {
       throw new AppError('Subscription is not active', 400);
@@ -207,10 +209,10 @@ const isVerifiedPayPalEvent = async (req: AuthRequest): Promise<boolean> => {
       }
     );
 
-    const result: any = await response.json();
+    const result = (await response.json()) as PayPalVerifyResponse;
     return result.verification_status === 'SUCCESS';
-  } catch (error: any) {
-    console.error('PayPal webhook verification failed:', error.message || error);
+  } catch (error) {
+    console.error('PayPal webhook verification failed:', errorMessage(error));
     return false;
   }
 };

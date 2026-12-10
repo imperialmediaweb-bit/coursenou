@@ -1,6 +1,9 @@
+import type { User } from '@prisma/client';
 import prisma from '../utils/prisma';
 import { paymentService } from './paymentService';
 import { priceFor } from '../utils/planLimits';
+import { errorMessage } from '../utils/errorMessage';
+import type { PayPalSubscription, PayPalTokenResponse } from '../types/providers';
 
 /**
  * Recovers a payment whose webhook never arrived.
@@ -29,7 +32,7 @@ interface ReconcileResult {
 const alreadyPaid = (user: { plan: string; planExpiresAt: Date | null }): boolean =>
   user.plan !== 'free' && !!user.planExpiresAt && user.planExpiresAt > new Date();
 
-async function checkStripe(user: any): Promise<ReconcileResult | null> {
+async function checkStripe(user: User): Promise<ReconcileResult | null> {
   if (!process.env.STRIPE_SECRET_KEY || !user.stripeCustomerId) return null;
 
   try {
@@ -64,13 +67,13 @@ async function checkStripe(user: any): Promise<ReconcileResult | null> {
     });
 
     return { activated: true, provider: 'stripe', plan, reason: 'Active Stripe subscription found' };
-  } catch (error: any) {
-    console.error('Stripe reconciliation failed:', error.message || error);
+  } catch (error) {
+    console.error('Stripe reconciliation failed:', errorMessage(error));
     return null;
   }
 }
 
-async function checkPayPal(user: any): Promise<ReconcileResult | null> {
+async function checkPayPal(user: User): Promise<ReconcileResult | null> {
   if (!process.env.PAYPAL_CLIENT_ID || !user.paypalSubscriptionId) return null;
 
   try {
@@ -91,14 +94,14 @@ async function checkPayPal(user: any): Promise<ReconcileResult | null> {
       },
       body: 'grant_type=client_credentials',
     });
-    const { access_token: accessToken } = (await tokenRes.json()) as any;
+    const { access_token: accessToken } = (await tokenRes.json()) as PayPalTokenResponse;
     if (!accessToken) return null;
 
     const subRes = await fetch(
       `${baseUrl}/v1/billing/subscriptions/${user.paypalSubscriptionId}`,
       { headers: { Authorization: `Bearer ${accessToken}` } }
     );
-    const subscription = (await subRes.json()) as any;
+    const subscription = (await subRes.json()) as PayPalSubscription;
     if (subscription.status !== 'ACTIVE') return null;
 
     const plan: 'monthly' | 'yearly' =
@@ -115,8 +118,8 @@ async function checkPayPal(user: any): Promise<ReconcileResult | null> {
     });
 
     return { activated: true, provider: 'paypal', plan, reason: 'Active PayPal subscription found' };
-  } catch (error: any) {
-    console.error('PayPal reconciliation failed:', error.message || error);
+  } catch (error) {
+    console.error('PayPal reconciliation failed:', errorMessage(error));
     return null;
   }
 }

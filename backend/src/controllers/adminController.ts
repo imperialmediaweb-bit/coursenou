@@ -9,6 +9,7 @@ import { testProviderCredentials } from '../services/credentialCheck';
 import { usageSummary } from '../services/usageService';
 import { getSiteSettings, setSiteSettings } from '../services/siteSettings';
 import { z } from 'zod';
+import { Prisma } from '@prisma/client';
 
 const siteConfigSchema = z.object({
   siteName: z.string().min(1, 'The site needs a name').max(60).optional(),
@@ -112,7 +113,7 @@ export const getUsers = async (
     const limit = parseInt(req.query.limit as string) || 10;
     const search = req.query.search as string;
 
-    const where: any = {};
+    const where: Prisma.UserWhereInput = {};
     if (search) {
       where.OR = [
         { name: { contains: search, mode: 'insensitive' } },
@@ -433,7 +434,7 @@ export const updateBlog = async (
 
     const { title, content, published, coverImage, slug: requestedSlug } = req.body;
 
-    const data: any = {};
+    const data: Prisma.BlogUpdateInput = {};
     if (title !== undefined) data.title = title;
     if (title !== undefined || requestedSlug !== undefined) {
       // A rename can collide with another post's slug; de-duplicate it.

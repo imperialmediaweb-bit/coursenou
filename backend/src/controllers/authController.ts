@@ -65,7 +65,7 @@ export const register = async (
 
     res.cookie('refreshToken', refreshToken, refreshCookieOptions());
 
-    res.status(201).json({ accessToken, user: sanitizeUser(newUser as any) });
+    res.status(201).json({ accessToken, user: sanitizeUser(newUser) });
   } catch (error) {
     next(error);
   }
@@ -102,13 +102,13 @@ export const login = async (
       const accessToken = jwt.sign(
         { userId: demoUser._id },
         process.env.JWT_SECRET!,
-        { expiresIn: '24h' as any }
+        { expiresIn: '24h' }
       );
 
       const refreshToken = jwt.sign(
         { userId: demoUser._id },
         process.env.JWT_REFRESH_SECRET!,
-        { expiresIn: '30d' as any }
+        { expiresIn: '30d' }
       );
 
       res.cookie('refreshToken', refreshToken, refreshCookieOptions({ maxAge: 30 * 24 * 60 * 60 * 1000 }));
@@ -146,7 +146,7 @@ export const login = async (
 
     res.cookie('refreshToken', refreshToken, refreshCookieOptions());
 
-    res.json({ accessToken, user: sanitizeUser(user as any) });
+    res.json({ accessToken, user: sanitizeUser(user) });
   } catch (error) {
     next(error);
   }
@@ -189,7 +189,7 @@ export const refresh = async (
 
     // Demo user refresh bypass
     if (decoded.userId === 'demo-user-id-001') {
-      const newAccessToken = jwt.sign({ userId: 'demo-user-id-001' }, process.env.JWT_SECRET!, { expiresIn: '24h' as any });
+      const newAccessToken = jwt.sign({ userId: 'demo-user-id-001' }, process.env.JWT_SECRET!, { expiresIn: '24h' });
       res.json({ accessToken: newAccessToken });
       return;
     }
@@ -342,7 +342,7 @@ export const me = async (
 
     // req.user comes straight from the database row, so it still carries the
     // password hash and refresh token until this strips them.
-    res.json({ user: sanitizeUser(req.user as any) });
+    res.json({ user: sanitizeUser(req.user!) });
   } catch (error) {
     next(error);
   }

@@ -1,9 +1,10 @@
 import PptxGenJS from 'pptxgenjs';
 import { markdownToPlainText } from '../utils/markdown';
+import { courseTopics, RenderableCourse } from '../types/course';
 
 
 class ExportService {
-  async generatePPT(course: any): Promise<Buffer> {
+  async generatePPT(course: RenderableCourse): Promise<Buffer> {
     const pptx = new PptxGenJS();
     pptx.layout = 'LAYOUT_16x9';
     pptx.author = 'Coursbit';
@@ -47,8 +48,8 @@ class ExportService {
       bold: true,
     });
 
-    const tocText = course.topics
-      .map((t: any, i: number) => `${i + 1}. ${t.title}`)
+    const tocText = courseTopics(course.topics)
+      .map((t, i) => `${i + 1}. ${t.title}`)
       .join('\n');
     tocSlide.addText(tocText, {
       x: 0.5,
@@ -62,7 +63,7 @@ class ExportService {
     });
 
     // Content slides
-    for (const topic of course.topics as any[]) {
+    for (const topic of courseTopics(course.topics)) {
       // Topic title slide
       const topicSlide = pptx.addSlide();
       topicSlide.background = { fill: 'EEF2FF' };

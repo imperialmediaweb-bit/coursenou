@@ -7,6 +7,9 @@ import { requireOwnedCourse } from '../utils/courseAccess';
 import { aiService } from '../services/aiService';
 import { getDemoCourse } from '../utils/demoStore';
 import { getAiProvider } from '../services/settingsService';
+import { errorMessage } from '../utils/errorMessage';
+import { StoredFlashcard, courseTopics } from '../types/course';
+import { Prisma } from '@prisma/client';
 
 // In-memory flashcard store for demo users
 const demoFlashcards = new Map<string, any>();
@@ -39,7 +42,7 @@ export const generateFlashcards = async (
       const course = await prisma.course.findUnique({ where: { id: courseId } });
       if (!course) throw new AppError('Course not found', 404);
       if (course.userId !== user._id) throw new AppError('Not authorized', 403);
-      for (const topic of course.topics as any[]) {
+      for (const topic of courseTopics(course.topics)) {
         for (const subtopic of topic.subtopics) {
           courseContent += `${subtopic.title}: ${subtopic.content}\n`;
         }
@@ -69,8 +72,8 @@ export const generateFlashcards = async (
         correctCount: 0,
         incorrectCount: 0,
       }));
-    } catch (parseError: any) {
-      console.error('Flashcard parse error:', parseError.message);
+    } catch (parseError) {
+      console.error('Flashcard parse error:', errorMessage(parseError));
       // Fallback: generate static flashcards from content
       const lines = courseContent.split('\n').filter(l => l.trim().length > 20).slice(0, 8);
       cards = lines.map((line, i) => ({
@@ -104,10 +107,10 @@ export const generateFlashcards = async (
       create: {
         userId: user._id as string,
         courseId,
-        cards: cards as any,
+        cards: cards as Prisma.InputJsonValue,
       },
       update: {
-        cards: cards as any,
+        cards: cards as Prisma.InputJsonValue,
       },
     });
 
@@ -201,11 +204,11 @@ export const updateCard = async (
     const flashcard = await prisma.flashcard.findFirst({ where: { userId: req.user!._id as string, courseId } });
     if (!flashcard) throw new AppError('Flashcards not found', 404);
 
-    if (isNaN(index) || index < 0 || index >= (flashcard.cards as any[]).length) {
+    if (isNaN(index) || index < 0 || index >= (flashcard.cards as unknown as StoredFlashcard[]).length) {
       throw new AppError('Invalid card index', 400);
     }
 
-    const cards = flashcard.cards as any[];
+    const cards = flashcard.cards as unknown as StoredFlashcard[];
     const card = cards[index];
     if (difficulty && ['easy', 'medium', 'hard'].includes(difficulty)) card.difficulty = difficulty;
     card.lastReviewed = new Date();
@@ -218,7 +221,7 @@ export const updateCard = async (
 
     const updated = await prisma.flashcard.update({
       where: { id: flashcard.id },
-      data: { cards: cards as any },
+      data: { cards: cards as unknown as Prisma.InputJsonValue },
     });
 
     res.status(200).json({ success: true, data: updated });

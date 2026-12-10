@@ -1,4 +1,5 @@
 import prisma from '../utils/prisma';
+import { errorMessage } from '../utils/errorMessage';
 
 /**
  * The public-facing settings an operator changes without touching code: what
@@ -72,10 +73,10 @@ export async function getSiteSettings(force = false): Promise<SiteSettings> {
         (settings as unknown as Record<string, string>)[field] = row.value;
       }
     }
-  } catch (error: any) {
+  } catch (error) {
     // A settings table that cannot be read must not take the site down; the
     // defaults above are a working site.
-    console.error('Could not read site settings:', error.message || error);
+    console.error('Could not read site settings:', errorMessage(error));
   }
 
   if (!settings.siteUrl) settings.siteUrl = fallbackUrl();

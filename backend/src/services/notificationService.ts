@@ -1,4 +1,5 @@
 import prisma from '../utils/prisma';
+import { errorMessage } from '../utils/errorMessage';
 
 /**
  * In-app notifications.
@@ -39,8 +40,8 @@ class NotificationService {
       await prisma.notification.create({
         data: { userId, type, title, body, link: link || null },
       });
-    } catch (error: any) {
-      console.error('Failed to record notification:', error.message || error);
+    } catch (error) {
+      console.error('Failed to record notification:', errorMessage(error));
     }
   }
 

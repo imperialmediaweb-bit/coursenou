@@ -61,6 +61,7 @@ import gamificationRoutes from './routes/gamificationRoutes';
 import ogRoutes from './routes/ogRoutes';
 import templateRoutes from './routes/templateRoutes';
 import notificationRoutes from './routes/notificationRoutes';
+import { errorMessage } from './utils/errorMessage';
 
 const app = express();
 
@@ -249,8 +250,8 @@ app.listen(parseInt(PORT as string), '0.0.0.0', async () => {
     // Warms the settings cache, so the first page served already carries the
     // operator's analytics snippet and a policy that permits it.
     await getSiteSettings(true);
-  } catch (err: any) {
-    console.error('DB connection issue:', err.message);
+  } catch (err) {
+    console.error('DB connection issue:', errorMessage(err));
     console.log('Demo login still works without DB');
   }
 });

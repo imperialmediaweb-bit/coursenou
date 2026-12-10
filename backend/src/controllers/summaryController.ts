@@ -6,6 +6,7 @@ import prisma from '../utils/prisma';
 import { aiService } from '../services/aiService';
 import { getDemoCourse } from '../utils/demoStore';
 import { getAiProvider } from '../services/settingsService';
+import { courseTopics } from '../types/course';
 
 export const generateSummary = async (
   req: AuthRequest,
@@ -53,7 +54,7 @@ export const generateSummary = async (
 
     // Build content from all subtopics
     let content = '';
-    for (const topic of course.topics as any[]) {
+    for (const topic of courseTopics(course.topics)) {
       content += `Topic: ${topic.title}\n`;
       for (const subtopic of topic.subtopics) {
         content += `${subtopic.title}: ${subtopic.content}\n`;

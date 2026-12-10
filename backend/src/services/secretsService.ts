@@ -1,5 +1,6 @@
 import prisma from '../utils/prisma';
 import { seal, open, mask } from '../utils/secretBox';
+import { errorMessage } from '../utils/errorMessage';
 
 /**
  * Credentials the owner can set from the admin panel instead of the hosting
@@ -143,10 +144,10 @@ export async function applyStoredSecrets(): Promise<number> {
       applied++;
     }
     return applied;
-  } catch (error: any) {
+  } catch (error) {
     // A database that is briefly unavailable must not stop the server booting;
     // whatever is in the environment continues to apply.
-    console.error('Could not load stored settings:', error.message || error);
+    console.error('Could not load stored settings:', errorMessage(error));
     return 0;
   }
 }
