@@ -9,7 +9,6 @@ import { aiService } from '../services/aiService';
 import { imageService } from '../services/imageService';
 import { exportService } from '../services/exportService';
 import { buildCourseDocument } from '../services/courseDocument';
-import { certificateService } from '../services/certificateService';
 import { emailService } from '../services/emailService';
 import { notificationService } from '../services/notificationService';
 import { PLAN_LIMITS, isSupportedLanguage, canonicalLanguage } from '../utils/planLimits';

@@ -169,5 +169,30 @@ ck "PDF is still allowed on the free plan" \
 echo
 
 echo
+echo "=== an invoice can actually be downloaded ==="
+# This rendered through Puppeteer, which Railway does not have, and where a
+# browser did exist the PDF bytes were serialised as JSON. It is now a page
+# the browser saves as a PDF, like the certificate.
+INV_EMAIL="invoice$S@test.local"
+INV_TOKEN=$(curl -s -X POST "$API/auth/register" -H 'Content-Type: application/json' \
+  -d "{\"name\":\"<b>Inv</b>\",\"email\":\"$INV_EMAIL\",\"password\":\"password123\"}" |
+  python3 -c "import sys,json;print(json.load(sys.stdin).get('accessToken',''))")
+INV_ID=$(node -e "
+  const { PrismaClient } = require('$REPO/backend/node_modules/@prisma/client');
+  const p = new PrismaClient();
+  p.user.findUnique({ where: { email: '$INV_EMAIL' } })
+    .then(u => p.invoice.create({ data: { userId: u.id, amount: 9.99, currency: 'usd', plan: 'monthly', provider: 'stripe' } }))
+    .then(i => { console.log(i.id); return p.\$disconnect(); });
+")
+INV_HEAD=$(curl -s -D - -o "$REPO/.invoice-check.html" "$API/billing/invoices/$INV_ID/download" -H "Authorization: Bearer $INV_TOKEN")
+INV_BODY=$(cat "$REPO/.invoice-check.html"); rm -f "$REPO/.invoice-check.html"
+ck "the invoice downloads" "$(echo "$INV_HEAD" | head -1 | grep -q ' 200' && echo 1 || echo 0)" "$(echo "$INV_HEAD" | head -1)"
+ck "it is a page, not a file of numbers" \
+  "$(echo "$INV_HEAD" | grep -qi '^content-type: text/html' && echo "$INV_BODY" | grep -q '9.99 USD' && echo 1 || echo 0)"
+ck "the customer's name is escaped, not rendered" \
+  "$(echo "$INV_BODY" | grep -q '&lt;b&gt;Inv&lt;/b&gt;' && echo 1 || echo 0)"
+ck "the brand is spelled as everywhere else" "$(echo "$INV_BODY" | grep -q 'CourseBit' && echo 0 || echo 1)"
+
+echo
 echo "==== BILLING & PLANS: $PASS PASS / $FAIL FAIL ===="
 [ "$FAIL" -eq 0 ]

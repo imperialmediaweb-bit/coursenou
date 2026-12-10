@@ -1,5 +1,4 @@
 import { Response, NextFunction } from 'express';
-import puppeteer from 'puppeteer';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
 import { PLAN_PRICES } from '../utils/planLimits';
@@ -121,88 +120,79 @@ export const downloadInvoice = async (
       throw new AppError('Not authorized to access this invoice', 403);
     }
 
-    const html = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="utf-8">
-        <style>
-          body { font-family: Arial, sans-serif; margin: 40px; color: #333; }
-          .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #6366f1; padding-bottom: 20px; margin-bottom: 30px; }
-          .header h1 { color: #6366f1; margin: 0; }
-          .invoice-info { text-align: right; }
-          .invoice-info p { margin: 4px 0; color: #666; }
-          .details { margin: 30px 0; }
-          .details table { width: 100%; border-collapse: collapse; }
-          .details th { background-color: #f3f4f6; text-align: left; padding: 10px; border-bottom: 1px solid #e5e7eb; }
-          .details td { padding: 10px; border-bottom: 1px solid #e5e7eb; }
-          .total { text-align: right; margin-top: 20px; font-size: 18px; font-weight: bold; color: #6366f1; }
-          .footer { margin-top: 60px; text-align: center; color: #9ca3af; font-size: 12px; }
-          .status { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }
-          .status-paid { background-color: #d1fae5; color: #065f46; }
-          .status-failed { background-color: #fee2e2; color: #991b1b; }
-          .status-pending { background-color: #fef3c7; color: #92400e; }
-          .status-refunded { background-color: #e0e7ff; color: #3730a3; }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <h1>CourseBit</h1>
-          <div class="invoice-info">
-            <p><strong>Invoice</strong></p>
-            <p>ID: ${invoice.id}</p>
-            <p>Date: ${new Date(invoice.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-          </div>
-        </div>
-        <div class="details">
-          <p><strong>Billed to:</strong> ${req.user!.name} (${req.user!.email})</p>
-          <table>
-            <thead>
-              <tr>
-                <th>Description</th>
-                <th>Plan</th>
-                <th>Provider</th>
-                <th>Status</th>
-                <th>Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>CourseBit Subscription</td>
-                <td>${invoice.plan.charAt(0).toUpperCase() + invoice.plan.slice(1)}</td>
-                <td>${invoice.provider.charAt(0).toUpperCase() + invoice.provider.slice(1)}</td>
-                <td><span class="status status-${invoice.status}">${invoice.status.toUpperCase()}</span></td>
-                <td>${invoice.amount.toFixed(2)} ${invoice.currency.toUpperCase()}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="total">
-          Total: ${invoice.amount.toFixed(2)} ${invoice.currency.toUpperCase()}
-        </div>
-        <div class="footer">
-          <p>Thank you for your subscription!</p>
-          <p>&copy; ${new Date().getFullYear()} CourseBit. All rights reserved.</p>
-        </div>
-      </body>
-      </html>
-    `;
-
-    const browser = await puppeteer.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox'],
+    // A printable page rather than a PDF. This used to render through
+    // Puppeteer, which is not available on Railway — the build skips its
+    // browser download — so the route failed in production; and where a
+    // browser did exist, the PDF came back as a Uint8Array that res.send
+    // serialised as JSON, so the "invoice" was a file of numbers. The
+    // certificate and the course export already work this way: the browser
+    // saves the page as a PDF.
+    const esc = (value: string): string =>
+      value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const capitalise = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1);
+    const amount = `${invoice.amount.toFixed(2)} ${invoice.currency.toUpperCase()}`;
+    const issued = new Date(invoice.createdAt).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
     });
-    const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: 'networkidle0' });
-    const pdfBuffer = await page.pdf({ format: 'A4', printBackground: true });
-    await browser.close();
 
-    res.set({
-      'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename=invoice-${invoice.id}.pdf`,
-      'Content-Length': pdfBuffer.length,
-    });
-    res.send(pdfBuffer);
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice ${esc(invoice.id)} — Coursbit</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 40px; color: #333; }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #6366f1; padding-bottom: 20px; margin-bottom: 30px; }
+  .header h1 { color: #6366f1; margin: 0; }
+  .invoice-info { text-align: right; }
+  .invoice-info p { margin: 4px 0; color: #666; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  th { background-color: #f3f4f6; text-align: left; padding: 10px; border-bottom: 1px solid #e5e7eb; }
+  td { padding: 10px; border-bottom: 1px solid #e5e7eb; }
+  .total { text-align: right; margin-top: 20px; font-size: 18px; font-weight: bold; color: #6366f1; }
+  .footer { margin-top: 60px; text-align: center; color: #9ca3af; font-size: 12px; }
+  .hint { margin-bottom: 24px; padding: 10px 14px; background: #eef2ff; border-radius: 8px; font-size: 13px; color: #4338ca; }
+  @media print { .hint { display: none; } }
+</style>
+</head>
+<body>
+  <p class="hint">To save a copy, use your browser's Print and choose "Save as PDF".</p>
+  <div class="header">
+    <h1>Coursbit</h1>
+    <div class="invoice-info">
+      <p><strong>Invoice</strong></p>
+      <p>ID: ${esc(invoice.id)}</p>
+      <p>Date: ${esc(issued)}</p>
+    </div>
+  </div>
+  <p><strong>Billed to:</strong> ${esc(req.user!.name)} (${esc(req.user!.email)})</p>
+  <table>
+    <thead>
+      <tr><th>Description</th><th>Plan</th><th>Provider</th><th>Status</th><th>Amount</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Coursbit subscription</td>
+        <td>${esc(capitalise(invoice.plan))}</td>
+        <td>${esc(capitalise(invoice.provider))}</td>
+        <td>${esc(invoice.status.toUpperCase())}</td>
+        <td>${esc(amount)}</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="total">Total: ${esc(amount)}</div>
+  <div class="footer">
+    <p>Thank you for your subscription.</p>
+    <p>&copy; ${new Date().getFullYear()} Coursbit</p>
+  </div>
+</body>
+</html>`;
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(html);
   } catch (error) {
     next(error);
   }
