@@ -17,6 +17,7 @@ import { assertWithinBudget } from '../utils/aiBudget';
 import { createDownloadToken, verifyDownloadToken } from '../utils/downloadToken';
 import { requireOwnedCourse } from '../utils/courseAccess';
 import { errorMessage } from '../utils/errorMessage';
+import { DEMO_USER_ID, isDemoUser, isDemoCourseId } from '../utils/demo';
 
 const generateTopicsSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200),
@@ -82,7 +83,7 @@ export const generateTopics = async (
       { userId: String(user._id || user.id), operation: 'topics' }
     );
 
-    if (String(user._id || user.id) !== 'demo-user-id-001') {
+    if (!isDemoUser(user._id || user.id)) {
       try {
         await prisma.user.update({
           where: { id: String(user._id || user.id) },
@@ -132,7 +133,7 @@ export const generateCourse = async (
       );
     }
 
-    if (limits.maxCourses !== Infinity && String(user._id || user.id) !== 'demo-user-id-001') {
+    if (limits.maxCourses !== Infinity && !isDemoUser(user._id || user.id)) {
       const courseCount = await prisma.course.count({ where: { userId: String(user._id || user.id) } });
       if (courseCount >= limits.maxCourses) {
         throw new AppError(
@@ -183,7 +184,7 @@ export const generateCourse = async (
     );
 
     // Demo user — return course object without saving to DB
-    if (String(user._id || user.id) === 'demo-user-id-001') {
+    if (isDemoUser(user._id || user.id)) {
       const demoCourse = {
         _id: 'demo-course-' + Date.now(),
         userId: String(user._id || user.id),
@@ -253,8 +254,8 @@ export const getCourses = async (
 ): Promise<void> => {
   try {
     // Demo user — return from memory store
-    if (String(req.user!._id) === 'demo-user-id-001') {
-      const demoCourses = getAllDemoCourses('demo-user-id-001');
+    if (isDemoUser(req.user!._id)) {
+      const demoCourses = getAllDemoCourses(DEMO_USER_ID);
       res.status(200).json({ success: true, data: demoCourses });
       return;
     }
@@ -305,7 +306,7 @@ export const deleteCourse = async (
     const courseId = req.params.id;
 
     // Demo course — delete from memory store
-    if (courseId.startsWith('demo-')) {
+    if (isDemoCourseId(courseId)) {
       deleteDemoCourse(courseId);
       res.status(200).json({ success: true, message: 'Course deleted successfully' });
       return;
@@ -492,7 +493,7 @@ export const generateAudio = async (
 
     // Demo courses live in memory, not in the database, so there is no row to
     // check ownership against.
-    const isDemo = String(user._id) === 'demo-user-id-001' || req.params.id.startsWith('demo-');
+    const isDemo = isDemoUser(user._id) || isDemoCourseId(req.params.id);
     if (!isDemo) {
       await requireOwnedCourse(req.params.id, String(user._id));
     }
@@ -532,7 +533,7 @@ export const getDownloadToken = async (
       throw new AppError('Course not found', 404);
     }
 
-    const isDemo = userId === 'demo-user-id-001';
+    const isDemo = isDemoUser(userId);
     if (!isDemo && course.userId !== userId) {
       throw new AppError('Not authorized to export this course', 403);
     }
@@ -574,9 +575,9 @@ export const exportPDF = async (
     const sessionUserId = req.user ? req.user._id : null;
     const tokenUserId = verifyDownloadToken(req.query.t, 'pdf', course.id || req.params.id);
     const allowed =
-      course.userId === 'demo-user-id-001' ||
+      isDemoUser(course.userId) ||
       (sessionUserId && course.userId === sessionUserId) ||
-      (tokenUserId && (tokenUserId === course.userId || tokenUserId === 'demo-user-id-001'));
+      (tokenUserId && (tokenUserId === course.userId || isDemoUser(tokenUserId)));
 
     if (!allowed) {
       throw new AppError('This download link is invalid or has expired.', 403);
@@ -613,14 +614,14 @@ export const exportPPT = async (
         throw new AppError('This download link is invalid or has expired.', 403);
       }
       const userId = user._id;
-      if (course.userId !== userId && userId !== 'demo-user-id-001') {
+      if (course.userId !== userId && !isDemoUser(userId)) {
         throw new AppError('Not authorized to export this course', 403);
       }
       const limits = PLAN_LIMITS[user.plan as keyof typeof PLAN_LIMITS];
       if (!limits.allowPptExport) {
         throw new AppError('PowerPoint export requires a paid plan.', 403);
       }
-    } else if (tokenUserId !== course.userId && tokenUserId !== 'demo-user-id-001') {
+    } else if (tokenUserId !== course.userId && !isDemoUser(tokenUserId)) {
       throw new AppError('This download link is invalid or has expired.', 403);
     }
 

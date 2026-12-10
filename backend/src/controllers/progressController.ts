@@ -3,6 +3,7 @@ import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
 import prisma from '../utils/prisma';
 import { requireOwnedCourse } from '../utils/courseAccess';
+import { isDemoUser, isDemoCourseId } from '../utils/demo';
 
 export const getProgress = async (
   req: AuthRequest,
@@ -10,7 +11,7 @@ export const getProgress = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (String(req.user!._id) === 'demo-user-id-001' || req.params.courseId?.startsWith('demo-')) {
+    if (isDemoUser(req.user!._id) || isDemoCourseId(req.params.courseId)) {
       res.status(200).json({ success: true, data: { percentage: 0, visitedSubtopics: [], lastVisitedTopic: 0, lastVisitedSubtopic: 0, totalTimeSpent: 0 } });
       return;
     }
@@ -51,7 +52,7 @@ export const updateProgress = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (String(req.user!._id) === 'demo-user-id-001' || req.params.courseId?.startsWith('demo-')) {
+    if (isDemoUser(req.user!._id) || isDemoCourseId(req.params.courseId)) {
       res.status(200).json({ success: true, data: { percentage: 0, visitedSubtopics: req.body.visitedSubtopics || [] } });
       return;
     }

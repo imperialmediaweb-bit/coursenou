@@ -4,6 +4,7 @@ import { AppError } from '../utils/AppError';
 import { z } from 'zod';
 import prisma from '../utils/prisma';
 import { requireOwnedCourse } from '../utils/courseAccess';
+import { isDemoUser, isDemoCourseId } from '../utils/demo';
 
 export const getNotes = async (
   req: AuthRequest,
@@ -11,7 +12,7 @@ export const getNotes = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (String(req.user!._id) === 'demo-user-id-001' || req.params.courseId?.startsWith('demo-')) {
+    if (isDemoUser(req.user!._id) || isDemoCourseId(req.params.courseId)) {
       res.status(200).json({ success: true, data: { content: '' } });
       return;
     }
@@ -37,7 +38,7 @@ export const saveNotes = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (String(req.user!._id) === 'demo-user-id-001' || req.params.courseId?.startsWith('demo-')) {
+    if (isDemoUser(req.user!._id) || isDemoCourseId(req.params.courseId)) {
       res.status(200).json({ success: true, data: { content: req.body.content || '' } });
       return;
     }

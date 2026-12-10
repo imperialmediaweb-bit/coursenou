@@ -5,6 +5,7 @@ import { AppError } from '../utils/AppError';
 import { applyPlanExpiry } from '../utils/planExpiry';
 import { isCurrentToken, TokenPayload } from '../utils/tokens';
 import prisma from '../utils/prisma';
+import { DEMO_USER_ID, isDemoUser } from '../utils/demo';
 
 /**
  * The signed-in user, as handlers see it. `_id` mirrors `id` so the demo
@@ -31,10 +32,10 @@ export const authMiddleware = async (
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as TokenPayload;
 
     // Demo user bypass — works without database
-    if (decoded.userId === 'demo-user-id-001') {
+    if (isDemoUser(decoded.userId)) {
       req.user = {
-        _id: 'demo-user-id-001',
-        id: 'demo-user-id-001',
+        _id: DEMO_USER_ID,
+        id: DEMO_USER_ID,
         name: 'Demo User',
         email: 'demo@coursbit.com',
         role: 'user',

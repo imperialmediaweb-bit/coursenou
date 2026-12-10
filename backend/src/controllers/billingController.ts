@@ -4,6 +4,7 @@ import { AppError } from '../utils/AppError';
 import { PLAN_PRICES } from '../utils/planLimits';
 import prisma from '../utils/prisma';
 import { reconcileSubscription } from '../services/reconcileService';
+import { isDemoUser } from '../utils/demo';
 
 export const getPlans = async (
   _req: AuthRequest,
@@ -64,7 +65,7 @@ export const getSubscription = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (String(req.user!._id) === 'demo-user-id-001') {
+    if (isDemoUser(req.user!._id)) {
       res.json({ subscription: null, plan: req.user!.plan, planExpiresAt: req.user!.planExpiresAt });
       return;
     }
@@ -91,7 +92,7 @@ export const getInvoices = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (String(req.user!._id) === 'demo-user-id-001') {
+    if (isDemoUser(req.user!._id)) {
       res.json({ success: true, data: [] });
       return;
     }
@@ -209,7 +210,7 @@ export const reconcile = async (
 ): Promise<void> => {
   try {
     const userId = req.user!._id;
-    if (userId === 'demo-user-id-001') {
+    if (isDemoUser(userId)) {
       res.json({ success: true, data: { activated: false, reason: 'Demo account' } });
       return;
     }

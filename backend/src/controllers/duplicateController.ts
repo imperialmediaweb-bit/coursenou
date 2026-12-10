@@ -7,6 +7,7 @@ import { PLAN_LIMITS } from '../utils/planLimits';
 import { getDemoCourse, storeDemoCourse } from '../utils/demoStore';
 import { courseTopics } from '../types/course';
 import { Prisma } from '@prisma/client';
+import { isDemoUser, isDemoCourseId } from '../utils/demo';
 
 export const duplicateCourse = async (
   req: AuthRequest,
@@ -16,7 +17,7 @@ export const duplicateCourse = async (
   try {
     const user = req.user!;
 
-    if (String(user._id) === 'demo-user-id-001' || req.params.courseId?.startsWith('demo-')) {
+    if (isDemoUser(user._id) || isDemoCourseId(req.params.courseId)) {
       const demoCourse = getDemoCourse(req.params.courseId);
       if (!demoCourse) {
         throw new AppError('Course not found', 404);

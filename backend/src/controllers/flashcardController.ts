@@ -10,6 +10,7 @@ import { getAiProvider } from '../services/settingsService';
 import { errorMessage } from '../utils/errorMessage';
 import { StoredFlashcard, courseTopics } from '../types/course';
 import { Prisma } from '@prisma/client';
+import { isDemoUser, isDemoCourseId } from '../utils/demo';
 
 // In-memory flashcard store for demo users
 const demoFlashcards = new Map<string, any>();
@@ -24,8 +25,8 @@ export const generateFlashcards = async (
     await assertWithinBudget(String(req.user!._id));
     const user = req.user!;
     const courseId = req.params.courseId;
-    const isDemoUser = String(user._id) === 'demo-user-id-001';
-    const isDemoCourse = courseId.startsWith('demo-');
+    const isDemo = isDemoUser(user._id);
+    const isDemoCourse = isDemoCourseId(courseId);
 
     // Get course content
     let courseContent = '';
@@ -93,7 +94,7 @@ export const generateFlashcards = async (
       }
     }
 
-    if (isDemoUser || isDemoCourse) {
+    if (isDemo || isDemoCourse) {
       const flashcard = { _id: `demo-flashcard-${courseId}`, userId: user._id, courseId, cards, createdAt: new Date() };
       demoFlashcards.set(courseId, flashcard);
       res.status(200).json({ success: true, data: flashcard });
@@ -114,7 +115,7 @@ export const generateFlashcards = async (
       },
     });
 
-    if (String(user._id || user.id) !== 'demo-user-id-001') {
+    if (!isDemoUser(user._id || user.id)) {
       await prisma.user.update({
         where: { id: String(user._id) },
         data: { aiCreditsUsed: user.aiCreditsUsed + 1 },
@@ -142,7 +143,7 @@ export const getFlashcards = async (
       return;
     }
 
-    if (String(req.user!._id) === 'demo-user-id-001' || courseId.startsWith('demo-')) {
+    if (isDemoUser(req.user!._id) || isDemoCourseId(courseId)) {
       res.status(200).json({ success: true, data: null });
       return;
     }
@@ -195,7 +196,7 @@ export const updateCard = async (
       return;
     }
 
-    if (String(req.user!._id) === 'demo-user-id-001') {
+    if (isDemoUser(req.user!._id)) {
       res.status(200).json({ success: true, data: null });
       return;
     }

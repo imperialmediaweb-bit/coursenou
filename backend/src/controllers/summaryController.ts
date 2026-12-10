@@ -7,6 +7,7 @@ import { aiService } from '../services/aiService';
 import { getDemoCourse } from '../utils/demoStore';
 import { getAiProvider } from '../services/settingsService';
 import { courseTopics } from '../types/course';
+import { isDemoUser, isDemoCourseId } from '../utils/demo';
 
 export const generateSummary = async (
   req: AuthRequest,
@@ -18,7 +19,7 @@ export const generateSummary = async (
     await assertWithinBudget(String(req.user!._id));
     const user = req.user!;
 
-    if (String(user._id) === 'demo-user-id-001' || req.params.courseId?.startsWith('demo-')) {
+    if (isDemoUser(user._id) || isDemoCourseId(req.params.courseId)) {
       const demoCourse = getDemoCourse(req.params.courseId);
       let content = '';
       if (demoCourse) {
@@ -33,7 +34,7 @@ export const generateSummary = async (
         const prompt = `Create a concise executive summary (200-300 words) of the following course content. Include key takeaways and main concepts covered. Language: ${demoCourse.language}. Content: ${content.substring(0, 8000)}`;
         const summary = await aiService.chatResponse(await getAiProvider(), prompt, '', { userId: String(user._id), courseId: req.params.courseId, operation: 'summary' });
         user.aiCreditsUsed += 1;
-        if (String(user._id || user.id) !== 'demo-user-id-001') {
+        if (!isDemoUser(user._id || user.id)) {
           await prisma.user.update({ where: { id: String(user._id) }, data: { aiCreditsUsed: user.aiCreditsUsed } });
         }
         res.status(200).json({ success: true, data: { summary } });
@@ -66,7 +67,7 @@ export const generateSummary = async (
     const summary = await aiService.chatResponse(await getAiProvider(), prompt, '', { userId: String(user._id), courseId: req.params.courseId, operation: 'summary' });
 
     user.aiCreditsUsed += 1;
-    if (String(user._id || user.id) !== 'demo-user-id-001') {
+    if (!isDemoUser(user._id || user.id)) {
       await prisma.user.update({ where: { id: String(user._id) }, data: { aiCreditsUsed: user.aiCreditsUsed } });
     }
 

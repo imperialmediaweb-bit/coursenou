@@ -2,9 +2,10 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
 import prisma from '../utils/prisma';
+import { isDemoUser } from '../utils/demo';
 
 const isDemo = (req: AuthRequest): boolean =>
-  req.user!._id === 'demo-user-id-001';
+  isDemoUser(req.user!._id);
 
 const userId = (req: AuthRequest): string => req.user!._id;
 

@@ -13,6 +13,7 @@ import { applyPlanExpiry } from '../utils/planExpiry';
 import { refreshCookieOptions } from '../utils/authCookie';
 import { findUserByEmail } from '../utils/findUserByEmail';
 import { issueTokens, isCurrentToken, invalidateSessions, TokenPayload } from '../utils/tokens';
+import { DEMO_USER_ID, isDemoUser } from '../utils/demo';
 
 const hashResetToken = (token: string): string =>
   crypto.createHash('sha256').update(token).digest('hex');
@@ -86,8 +87,8 @@ export const login = async (
     // Demo account bypass — works without database
     if (email === 'demo@coursbit.com' && password === 'demo123456') {
       const demoUser = {
-        _id: 'demo-user-id-001',
-        id: 'demo-user-id-001',
+        _id: DEMO_USER_ID,
+        id: DEMO_USER_ID,
         name: 'Demo User',
         email: 'demo@coursbit.com',
         role: 'user' as const,
@@ -161,7 +162,7 @@ export const logout = async (
     // Bumping the token version revokes this session and every other one the
     // account holds, including any copy of the refresh cookie.
     const userId = String(req.user!._id);
-    if (userId !== 'demo-user-id-001') {
+    if (!isDemoUser(userId)) {
       await invalidateSessions(userId);
     }
 
@@ -188,8 +189,8 @@ export const refresh = async (
     const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET!) as TokenPayload;
 
     // Demo user refresh bypass
-    if (decoded.userId === 'demo-user-id-001') {
-      const newAccessToken = jwt.sign({ userId: 'demo-user-id-001' }, process.env.JWT_SECRET!, { expiresIn: '24h' });
+    if (isDemoUser(decoded.userId)) {
+      const newAccessToken = jwt.sign({ userId: DEMO_USER_ID }, process.env.JWT_SECRET!, { expiresIn: '24h' });
       res.json({ accessToken: newAccessToken });
       return;
     }

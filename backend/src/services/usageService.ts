@@ -1,5 +1,6 @@
 import prisma from '../utils/prisma';
 import { errorMessage } from '../utils/errorMessage';
+import { isDemoUser } from '../utils/demo';
 
 /**
  * What each generated course actually costs.
@@ -262,7 +263,7 @@ export async function usageSummary(): Promise<UsageSummary> {
       const user = userById.get(g.userId!);
       return {
         userId: g.userId!,
-        name: user?.name || (g.userId === 'demo-user-id-001' ? 'Demo account' : 'Deleted account'),
+        name: user?.name || (isDemoUser(g.userId) ? 'Demo account' : 'Deleted account'),
         email: user?.email || '',
         plan: user?.plan || 'free',
         courses: user?._count.courses || 0,

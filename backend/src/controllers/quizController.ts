@@ -9,6 +9,7 @@ import { notificationService } from '../services/notificationService';
 import { getAiProvider } from '../services/settingsService';
 import { StoredQuizQuestion, courseTopics } from '../types/course';
 import { Prisma } from '@prisma/client';
+import { isDemoUser, isDemoCourseId } from '../utils/demo';
 
 export const generateQuiz = async (
   req: AuthRequest,
@@ -23,7 +24,7 @@ export const generateQuiz = async (
       throw new AppError('Course ID is required', 400);
     }
 
-    if (String(req.user!._id) === 'demo-user-id-001' || courseId.startsWith('demo-')) {
+    if (isDemoUser(req.user!._id) || isDemoCourseId(courseId)) {
       const demoCourse = getDemoCourse(courseId);
       let courseContent = '';
       if (demoCourse) {
@@ -43,7 +44,7 @@ export const generateQuiz = async (
       { userId: String(req.user!._id), courseId, operation: 'quiz' }
     );
       req.user!.aiCreditsUsed += 1;
-      if (String(req.user!._id || req.user!._id) !== 'demo-user-id-001') {
+      if (!isDemoUser(req.user!._id || req.user!._id)) {
         await prisma.user.update({ where: { id: String(req.user!._id) }, data: { aiCreditsUsed: req.user!.aiCreditsUsed } });
       }
       res.status(200).json({ success: true, data: { questions, courseId, score: null, passed: false } });
@@ -108,7 +109,7 @@ export const getQuiz = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (String(req.user!._id) === 'demo-user-id-001' || req.params.courseId?.startsWith('demo-')) {
+    if (isDemoUser(req.user!._id) || isDemoCourseId(req.params.courseId)) {
       res.status(200).json({ success: true, data: null });
       return;
     }
@@ -136,7 +137,7 @@ export const submitQuiz = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (String(req.user!._id) === 'demo-user-id-001' || req.params.courseId?.startsWith('demo-')) {
+    if (isDemoUser(req.user!._id) || isDemoCourseId(req.params.courseId)) {
       res.status(200).json({ success: true, data: { score: 80, passed: true } });
       return;
     }

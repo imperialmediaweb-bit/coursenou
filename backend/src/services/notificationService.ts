@@ -1,5 +1,6 @@
 import prisma from '../utils/prisma';
 import { errorMessage } from '../utils/errorMessage';
+import { isDemoUser } from '../utils/demo';
 
 /**
  * In-app notifications.
@@ -34,7 +35,7 @@ class NotificationService {
     link?: string
   ): Promise<void> {
     // Demo sessions have no database row to attach to.
-    if (!userId || userId === 'demo-user-id-001') return;
+    if (!userId || isDemoUser(userId)) return;
 
     try {
       await prisma.notification.create({

@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
 import prisma from '../utils/prisma';
+import { isDemoUser } from '../utils/demo';
 
 export const getCertificates = async (
   req: AuthRequest,
@@ -9,7 +10,7 @@ export const getCertificates = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (String(req.user!._id) === 'demo-user-id-001') {
+    if (isDemoUser(req.user!._id)) {
       res.status(200).json({ success: true, data: [] });
       return;
     }

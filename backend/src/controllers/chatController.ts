@@ -8,6 +8,7 @@ import { aiService } from '../services/aiService';
 import { getDemoCourse } from '../utils/demoStore';
 import { getAiProvider } from '../services/settingsService';
 import { courseTopics } from '../types/course';
+import { isDemoUser, isDemoCourseId } from '../utils/demo';
 
 export const chat = async (
   req: AuthRequest,
@@ -30,7 +31,7 @@ export const chat = async (
       })
       .parse(req.body);
 
-    if (String(user._id) === 'demo-user-id-001' || req.params.courseId?.startsWith('demo-')) {
+    if (isDemoUser(user._id) || isDemoCourseId(req.params.courseId)) {
       const demoCourse = getDemoCourse(req.params.courseId);
       let context = '';
       if (demoCourse) {
@@ -46,7 +47,7 @@ export const chat = async (
       }
       const response = await aiService.chatResponse(await getAiProvider(), message.trim(), context, { userId: String(user._id), courseId: req.params.courseId, operation: 'chat' });
       user.aiCreditsUsed += 1;
-      if (String(user._id || user.id) !== 'demo-user-id-001') {
+      if (!isDemoUser(user._id || user.id)) {
         await prisma.user.update({ where: { id: String(user._id) }, data: { aiCreditsUsed: user.aiCreditsUsed } });
       }
       res.status(200).json({ success: true, data: { response } });
@@ -75,7 +76,7 @@ export const chat = async (
     const response = await aiService.chatResponse(await getAiProvider(), message.trim(), context, { userId: String(user._id), courseId: req.params.courseId, operation: 'chat' });
 
     user.aiCreditsUsed += 1;
-    if (String(user._id || user.id) !== 'demo-user-id-001') {
+    if (!isDemoUser(user._id || user.id)) {
       await prisma.user.update({ where: { id: String(user._id) }, data: { aiCreditsUsed: user.aiCreditsUsed } });
     }
 

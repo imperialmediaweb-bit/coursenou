@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import prisma from '../utils/prisma';
 import { notificationService } from '../services/notificationService';
+import { isDemoUser } from '../utils/demo';
 
 const XP_VALUES = {
   COURSE_CREATED: 50,
@@ -25,7 +26,7 @@ export const getStats = async (req: AuthRequest, res: Response, next: NextFuncti
   try {
     const userId = req.user!._id;
 
-    if (userId === 'demo-user-id-001') {
+    if (isDemoUser(userId)) {
       const demoStats = {
         xp: req.user!.xp || 150,
         level: req.user!.level || 2,
@@ -64,7 +65,7 @@ export const addXP = async (req: AuthRequest, res: Response, next: NextFunction)
 
     const xpGain = XP_VALUES[action as keyof typeof XP_VALUES];
 
-    if (userId === 'demo-user-id-001') {
+    if (isDemoUser(userId)) {
       const currentXp = (req.user!.xp || 0) + xpGain;
       const level = calculateLevel(currentXp);
       res.json({ success: true, data: { xpGained: xpGain, totalXp: currentXp, level, action } });

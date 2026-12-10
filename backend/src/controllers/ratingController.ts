@@ -3,6 +3,7 @@ import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
 import prisma from '../utils/prisma';
 import { requireOwnedCourse } from '../utils/courseAccess';
+import { isDemoUser, isDemoCourseId } from '../utils/demo';
 
 export const rateCourse = async (
   req: AuthRequest,
@@ -10,7 +11,7 @@ export const rateCourse = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (String(req.user!._id) === 'demo-user-id-001' || req.params.courseId?.startsWith('demo-')) {
+    if (isDemoUser(req.user!._id) || isDemoCourseId(req.params.courseId)) {
       res.status(200).json({ success: true, data: { rating: req.body.rating, feedback: req.body.feedback || '' } });
       return;
     }
@@ -57,7 +58,7 @@ export const getCourseRating = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (String(req.user!._id) === 'demo-user-id-001' || req.params.courseId?.startsWith('demo-')) {
+    if (isDemoUser(req.user!._id) || isDemoCourseId(req.params.courseId)) {
       res.status(200).json({ success: true, data: { userRating: null, averageRating: 0, totalRatings: 0 } });
       return;
     }
@@ -103,7 +104,7 @@ export const getCourseRatings = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (String(req.user!._id) === 'demo-user-id-001' || req.params.courseId?.startsWith('demo-')) {
+    if (isDemoUser(req.user!._id) || isDemoCourseId(req.params.courseId)) {
       res.status(200).json({ success: true, data: [] });
       return;
     }

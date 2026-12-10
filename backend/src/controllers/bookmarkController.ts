@@ -4,12 +4,13 @@ import { AppError } from '../utils/AppError';
 import { z } from 'zod';
 import prisma from '../utils/prisma';
 import { requireOwnedCourse } from '../utils/courseAccess';
+import { isDemoUser } from '../utils/demo';
 
 // In-memory bookmark store for demo users
 const demoBookmarks: any[] = [];
 
 const isDemoReq = (req: AuthRequest) =>
-  String(req.user!._id) === 'demo-user-id-001';
+  isDemoUser(req.user!._id);
 
 export const addBookmark = async (
   req: AuthRequest,
