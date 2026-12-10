@@ -11,15 +11,21 @@ import { notificationService } from '../services/notificationService';
 import { sanitizeUser } from '../utils/sanitizeUser';
 import { applyPlanExpiry } from '../utils/planExpiry';
 import { refreshCookieOptions } from '../utils/authCookie';
+import { findUserByEmail } from '../utils/findUserByEmail';
 import { issueTokens, isCurrentToken, invalidateSessions, TokenPayload } from '../utils/tokens';
 
 const hashResetToken = (token: string): string =>
   crypto.createHash('sha256').update(token).digest('hex');
 
 const registerSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  name: z.string().trim().min(1, 'Name is required').max(100, 'Name is too long'),
+  email: z.string().trim().toLowerCase().email('Invalid email address').max(254),
+  // bcrypt reads only the first 72 bytes, so anything past that adds nothing
+  // but the false impression that it does.
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(72, 'Password must be at most 72 characters'),
 });
 
 export const register = async (
@@ -30,7 +36,7 @@ export const register = async (
   try {
     const { name, email, password } = registerSchema.parse(req.body);
 
-    const existingUser = await prisma.user.findUnique({ where: { email } });
+    const existingUser = await findUserByEmail(email);
     if (existingUser) {
       throw new AppError('Email already in use', 400);
     }
@@ -113,7 +119,7 @@ export const login = async (
 
     let user;
     try {
-      user = await prisma.user.findUnique({ where: { email } });
+      user = await findUserByEmail(email);
     } catch {
       throw new AppError('Database not available. Use demo account: demo@coursbit.com', 503);
     }
@@ -240,7 +246,7 @@ export const forgotPassword = async (
       throw new AppError('Email is required', 400);
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await findUserByEmail(email);
     if (!user) {
       // Return success even if user not found to prevent email enumeration
       res.json({ message: 'If an account with that email exists, a reset link has been sent' });
@@ -285,6 +291,14 @@ export const resetPassword = async (
 
     if (!token || !password) {
       throw new AppError('Token and new password are required', 400);
+    }
+
+    // Registration demands eight characters; a reset used to accept one.
+    if (typeof password !== 'string' || password.length < 8) {
+      throw new AppError('Password must be at least 8 characters', 400);
+    }
+    if (password.length > 72) {
+      throw new AppError('Password must be at most 72 characters', 400);
     }
 
     const user = await prisma.user.findFirst({

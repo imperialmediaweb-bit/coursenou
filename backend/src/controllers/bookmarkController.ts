@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
+import { z } from 'zod';
 import prisma from '../utils/prisma';
 import { requireOwnedCourse } from '../utils/courseAccess';
 
@@ -16,10 +17,15 @@ export const addBookmark = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { courseId, topicIndex, subtopicIndex, subtopicTitle, note } = req.body;
-    if (!courseId || typeof topicIndex !== 'number' || typeof subtopicIndex !== 'number' || !subtopicTitle) {
-      throw new AppError('Missing required fields', 400);
-    }
+    const { courseId, topicIndex, subtopicIndex, subtopicTitle, note } = z
+      .object({
+        courseId: z.string().min(1, 'Missing required fields'),
+        topicIndex: z.number().int().min(0),
+        subtopicIndex: z.number().int().min(0),
+        subtopicTitle: z.string().trim().min(1, 'Missing required fields').max(300),
+        note: z.string().max(1000, 'Bookmark notes are limited to 1,000 characters').optional(),
+      })
+      .parse(req.body);
 
     if (isDemoReq(req)) {
       const bookmark = { _id: `demo-bm-${Date.now()}`, userId: req.user!._id, courseId, topicIndex, subtopicIndex, subtopicTitle, note: note || '', createdAt: new Date() };

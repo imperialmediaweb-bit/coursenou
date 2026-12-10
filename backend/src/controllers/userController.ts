@@ -2,10 +2,12 @@ import { Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
+import { z } from 'zod';
 import prisma from '../utils/prisma';
 import { sanitizeUser } from '../utils/sanitizeUser';
 import { issueTokens, invalidateSessions } from '../utils/tokens';
 import { refreshCookieOptions } from '../utils/authCookie';
+import { findUserByEmail } from '../utils/findUserByEmail';
 
 export const getProfile = async (
   req: AuthRequest,
@@ -25,7 +27,21 @@ export const updateProfile = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { name, email } = req.body;
+    // The email was stored exactly as typed — no format check, no
+    // normalisation — so an account could be moved to an address that could
+    // never receive its own password reset.
+    const { name, email } = z
+      .object({
+        name: z.string().trim().min(1, 'Name cannot be empty').max(100, 'Name is too long').optional(),
+        email: z
+          .string()
+          .trim()
+          .toLowerCase()
+          .email('Please enter a valid email address')
+          .max(254)
+          .optional(),
+      })
+      .parse(req.body);
 
     if (!name && !email) {
       throw new AppError('Please provide name or email to update', 400);
@@ -37,8 +53,8 @@ export const updateProfile = async (
     }
 
     if (email && email !== user.email) {
-      const existing = await prisma.user.findFirst({ where: { email } });
-      if (existing) {
+      const existing = await findUserByEmail(email);
+      if (existing && existing.id !== user.id) {
         throw new AppError('Email is already in use', 400);
       }
     }
@@ -67,6 +83,10 @@ export const changePassword = async (
 
     if (!currentPassword || !newPassword) {
       throw new AppError('Current password and new password are required', 400);
+    }
+
+    if (typeof newPassword !== 'string' || newPassword.length > 72) {
+      throw new AppError('Password must be at most 72 characters', 400);
     }
 
     if (newPassword.length < 8) {

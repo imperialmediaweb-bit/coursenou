@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
+import { z } from 'zod';
 import prisma from '../utils/prisma';
 import { requireOwnedCourse } from '../utils/courseAccess';
 
@@ -42,9 +43,9 @@ export const saveNotes = async (
     }
 
     const { content } = req.body;
-    if (typeof content !== 'string') {
-      throw new AppError('Content must be a string', 400);
-    }
+    z.string({ invalid_type_error: 'Content must be a string' })
+      .max(50000, 'Notes are limited to 50,000 characters')
+      .parse(content);
 
     await requireOwnedCourse(req.params.courseId, String(req.user!._id));
 

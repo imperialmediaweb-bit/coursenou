@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
+import { z } from 'zod';
 import prisma from '../utils/prisma';
 import { aiService } from '../services/aiService';
 import { getDemoCourse } from '../utils/demoStore';
@@ -13,11 +14,18 @@ export const chat = async (
 ): Promise<void> => {
   try {
     const user = req.user!;
-    const { message } = req.body;
-
-    if (!message || typeof message !== 'string' || message.trim().length === 0) {
-      throw new AppError('Message is required and must be a non-empty string', 400);
-    }
+    // Bounded because it goes straight to a paid model. The body parser takes
+    // ten megabytes, so without this one request could cost as much as a
+    // thousand ordinary questions.
+    const { message } = z
+      .object({
+        message: z
+          .string({ required_error: 'Message is required' })
+          .trim()
+          .min(1, 'Message is required')
+          .max(2000, 'Please keep your question under 2,000 characters'),
+      })
+      .parse(req.body);
 
     if (String(user._id) === 'demo-user-id-001' || req.params.courseId?.startsWith('demo-')) {
       const demoCourse = getDemoCourse(req.params.courseId);
