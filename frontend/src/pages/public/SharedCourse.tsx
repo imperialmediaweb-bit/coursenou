@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import api from '../../services/api';
 import { Course } from '../../types';
 import toast from 'react-hot-toast';
+import { apiStatus } from '../../utils/apiError';
 
 export default function SharedCourse() {
   const { shareToken } = useParams<{ shareToken: string }>();
@@ -16,8 +17,8 @@ export default function SharedCourse() {
       try {
         const res = await api.get(`/courses/share/${shareToken}`);
         setCourse(res.data?.data ?? res.data);
-      } catch (err: any) {
-        if (err.response?.status === 404) {
+      } catch (err) {
+        if (apiStatus(err) === 404) {
           setNotFound(true);
         } else {
           toast.error('Failed to load course');

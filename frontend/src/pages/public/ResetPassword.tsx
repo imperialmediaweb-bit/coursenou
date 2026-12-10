@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
+import { apiError } from '../../utils/apiError';
 
 export default function ResetPassword() {
   const { token } = useParams<{ token: string }>();
@@ -29,9 +30,9 @@ export default function ResetPassword() {
       await api.post(`/auth/reset-password/${token}`, { password });
       toast.success('Password reset successfully!');
       navigate('/login');
-    } catch (err: any) {
+    } catch (err) {
       toast.error(
-        err.response?.data?.message || 'Invalid or expired reset token'
+        apiError(err, 'Invalid or expired reset token')
       );
     } finally {
       setLoading(false);

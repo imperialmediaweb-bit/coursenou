@@ -1,6 +1,7 @@
 import { useState, FormEvent } from 'react';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
+import { apiError } from '../../utils/apiError';
 
 export default function Contact() {
   const [name, setName] = useState('');
@@ -20,8 +21,8 @@ export default function Contact() {
       await api.post('/contact', { name, email, message });
       setSent(true);
       toast.success('Message sent successfully!');
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to send message');
+    } catch (err) {
+      toast.error(apiError(err, 'Failed to send message'));
     } finally {
       setLoading(false);
     }

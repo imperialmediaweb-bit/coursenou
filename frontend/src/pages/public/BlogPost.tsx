@@ -4,6 +4,7 @@ import api from '../../services/api';
 import { Blog } from '../../types';
 import toast from 'react-hot-toast';
 import { safeHtml } from '../../utils/safeHtml';
+import { apiStatus } from '../../utils/apiError';
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
@@ -16,8 +17,8 @@ export default function BlogPost() {
       try {
         const res = await api.get(`/blogs/${slug}`);
         setBlog(res.data);
-      } catch (err: any) {
-        if (err.response?.status === 404) {
+      } catch (err) {
+        if (apiStatus(err) === 404) {
           setNotFound(true);
         } else {
           toast.error('Failed to load blog post');

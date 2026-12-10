@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
+import { apiError } from '../../utils/apiError';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -19,8 +20,8 @@ export default function ForgotPassword() {
       await api.post('/auth/forgot-password', { email });
       setSent(true);
       toast.success('Reset link sent!');
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Something went wrong');
+    } catch (err) {
+      toast.error(apiError(err, 'Something went wrong'));
     } finally {
       setLoading(false);
     }

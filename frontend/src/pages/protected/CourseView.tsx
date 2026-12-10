@@ -24,6 +24,7 @@ import { fireCelebration } from '../../hooks/useConfetti';
 import { useAuthStore } from '../../store/authStore';
 import { Course, ChatMessage, CourseProgress } from '../../types';
 import LessonContent from '../../components/course/LessonContent';
+import { apiError, apiStatus } from '../../utils/apiError';
 
 export default function CourseView() {
   const { id } = useParams<{ id: string }>();
@@ -80,11 +81,11 @@ export default function CourseView() {
       setLoadError(null);
       const res = await api.get(`/courses/${id}`);
       setCourse(res.data.data || res.data);
-    } catch (err: any) {
+    } catch (err) {
       // Surface the real problem instead of a generic message, and stay on
       // the page with a retry option so the user is never dead-ended.
-      const status = err.response?.status;
-      const serverMsg = err.response?.data?.error;
+      const status = apiStatus(err);
+      const serverMsg = apiError(err, '');
       setLoadError(
         serverMsg ||
         (status ? `Request failed (HTTP ${status})` : 'Network error — check your connection')
@@ -187,8 +188,8 @@ export default function CourseView() {
       toast.success('Course duplicated!');
       const dd = res.data.data || res.data;
       navigate(`/course/${dd._id}`);
-    } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to duplicate');
+    } catch (err) {
+      toast.error(apiError(err, 'Failed to duplicate'));
     } finally {
       setDuplicating(false);
     }
@@ -323,10 +324,10 @@ export default function CourseView() {
       if (tab) tab.location.href = url;
       else window.location.href = url;
       return true;
-    } catch (err: any) {
+    } catch (err) {
       tab?.close();
       toast.error(
-        err.response?.data?.error || `Could not prepare the ${format.toUpperCase()} export.`
+        apiError(err, `Could not prepare the ${format.toUpperCase()} export.`)
       );
       return false;
     }

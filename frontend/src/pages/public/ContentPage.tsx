@@ -4,6 +4,7 @@ import api from '../../services/api';
 import { ContentPage as ContentPageType } from '../../types';
 import toast from 'react-hot-toast';
 import { safeHtml } from '../../utils/safeHtml';
+import { apiStatus } from '../../utils/apiError';
 
 const routeToSlug: Record<string, string> = {
   '/terms': 'terms',
@@ -37,8 +38,8 @@ export default function ContentPage() {
       try {
         const res = await api.get(`/content/${slug}`);
         setPage(res.data);
-      } catch (err: any) {
-        if (err.response?.status === 404) {
+      } catch (err) {
+        if (apiStatus(err) === 404) {
           setNotFound(true);
         } else {
           toast.error('Failed to load page');

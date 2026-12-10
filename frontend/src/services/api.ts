@@ -48,14 +48,17 @@ const refreshAccessToken = (): Promise<string> => {
 // The backend moved from MongoDB (`_id`) to Prisma (`id`), but the UI and
 // types were written against `_id`. Rather than touch every component, we
 // mirror `id` -> `_id` on every response object so both always work.
-const addIdAlias = (value: any): any => {
-  if (Array.isArray(value)) return value.map(addIdAlias);
+const addIdAlias = <T,>(value: T): T => {
+  if (Array.isArray(value)) {
+    value.forEach(addIdAlias);
+    return value;
+  }
   if (value && typeof value === 'object' && !(value instanceof Date)) {
-    if (value.id !== undefined && value._id === undefined) {
-      value._id = value.id;
+    const record = value as Record<string, unknown>;
+    if (record.id !== undefined && record._id === undefined) {
+      record._id = record.id;
     }
-    for (const key of Object.keys(value)) {
-      const child = value[key];
+    for (const child of Object.values(record)) {
       if (child && typeof child === 'object') addIdAlias(child);
     }
   }

@@ -17,6 +17,8 @@ import api from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 import { fireCelebration } from '../../hooks/useConfetti';
 import { TopicSuggestion } from '../../types';
+import { apiError, apiStatus } from '../../utils/apiError';
+import axios from 'axios';
 
 const LANGUAGES = [
   'English', 'Spanish', 'French', 'German', 'Italian', 'Portuguese', 'Dutch',
@@ -110,8 +112,8 @@ export default function CreateCourse() {
       const topicsData = res.data.data || res.data.topics || res.data;
       setTopics(Array.isArray(topicsData) ? topicsData : []);
       setStep(2);
-    } catch (err: any) {
-      toast.error(err.response?.data?.error || err.response?.data?.message || 'Failed to generate topics');
+    } catch (err) {
+      toast.error(apiError(err, 'Failed to generate topics'));
     } finally {
       setLoadingTopics(false);
     }
@@ -134,18 +136,16 @@ export default function CreateCourse() {
       setStep(4);
       fireCelebration();
       api.post('/gamification/xp', { action: 'COURSE_CREATED' }).catch(() => {});
-    } catch (err: any) {
+    } catch (err) {
       // A toast disappears before the user reads it, and dropping them back on
       // step 2 with no explanation looks like "nothing happened". Keep the
       // reason on screen instead.
       const msg =
-        err.code === 'ECONNABORTED'
+        axios.isAxiosError(err) && err.code === 'ECONNABORTED'
           ? 'Generation took too long and timed out. Try again with fewer topics.'
-          : err.response?.status === 429
+          : apiStatus(err) === 429
           ? 'You have reached the hourly generation limit. Please wait a few minutes and try again.'
-          : err.response?.data?.error ||
-            err.response?.data?.message ||
-            'Could not generate the course. Please try again.';
+          : apiError(err, 'Could not generate the course. Please try again.');
       setGenerateError(msg);
       toast.error(msg);
       setStep(2);

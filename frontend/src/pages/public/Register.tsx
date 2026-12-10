@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
+import { apiError } from '../../utils/apiError';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -31,8 +32,8 @@ export default function Register() {
       await register(name, email, password);
       toast.success('Account created successfully!');
       navigate('/dashboard');
-    } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Registration failed');
+    } catch (err) {
+      toast.error(apiError(err, 'Registration failed'));
     } finally {
       setLoading(false);
     }

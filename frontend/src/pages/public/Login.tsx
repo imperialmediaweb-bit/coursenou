@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
+import { apiError } from '../../utils/apiError';
 
 const DEMO_EMAIL = 'demo@coursbit.com';
 const DEMO_PASSWORD = 'demo123456';
@@ -24,8 +25,8 @@ export default function Login() {
       await login(email, password);
       toast.success('Welcome back!');
       navigate('/dashboard');
-    } catch (err: any) {
-      toast.error(err.response?.data?.error || err.response?.data?.message || 'Invalid credentials');
+    } catch (err) {
+      toast.error(apiError(err, 'Invalid credentials'));
     } finally {
       setLoading(false);
     }
@@ -39,8 +40,8 @@ export default function Login() {
       await login(DEMO_EMAIL, DEMO_PASSWORD);
       toast.success('Welcome!');
       navigate('/dashboard');
-    } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Login failed');
+    } catch (err) {
+      toast.error(apiError(err, 'Login failed'));
     } finally {
       setLoading(false);
     }

@@ -9,6 +9,7 @@ import {
 } from 'react-icons/hi';
 import api from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
+import { apiError } from '../../utils/apiError';
 
 export default function Settings() {
   const { user, updateUser, logout } = useAuthStore();
@@ -41,8 +42,7 @@ export default function Settings() {
       updateUser(res.data);
       toast.success('Profile updated successfully');
     } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
-      toast.error(error.response?.data?.message || 'Failed to update profile');
+      toast.error(apiError(err, 'Failed to update profile'));
     } finally {
       setSavingProfile(false);
     }
@@ -72,8 +72,7 @@ export default function Settings() {
       setConfirmPassword('');
       toast.success('Password changed successfully');
     } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
-      toast.error(error.response?.data?.message || 'Failed to change password');
+      toast.error(apiError(err, 'Failed to change password'));
     } finally {
       setSavingPassword(false);
     }
