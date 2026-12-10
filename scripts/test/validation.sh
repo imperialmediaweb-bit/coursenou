@@ -122,6 +122,13 @@ ck "saving a profile with your own address in other capitals is not 'already in 
   "$([ "$(code PUT "/users/profile" "$LT" "{\"email\":\"$(echo "$LEGACY" | tr '[:upper:]' '[:lower:]')\"}")" = "200" ] && echo 1 || echo 0)"
 
 echo
+echo "=== characters the database cannot store are refused, not crashed on ==="
+ck "a NUL character in an id is a 400, not a 500" \
+  "$(is400 "$(curl -s -o /dev/null -w '%{http_code}' "$API/courses/%00abc" -H "Authorization: Bearer $TOKEN")")"
+ck "a NUL character in a note is a 400, not a 500" \
+  "$(is400 "$(code PUT "/notes/$CID" "$TOKEN" '{"content":"before\u0000after"}')")"
+
+echo
 echo "=== links that leave the app are always absolute ==="
 # Payment return URLs used to interpolate FRONTEND_URL directly, so with it
 # unset Stripe was handed "undefined/billing" and refused to open checkout.

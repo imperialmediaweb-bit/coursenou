@@ -30,6 +30,26 @@ export const errorHandler = (
     return;
   }
 
+  // PostgreSQL rejects the NUL character (0x00) in text. It arrives in ids
+  // and pasted text alike, and it is the caller's input that is wrong, so it
+  // is a 400 with a reason rather than a 500.
+  if (/invalid byte sequence for encoding[^:]*: 0x00/.test(err.message ?? '')) {
+    res.status(400).json({ error: 'The request contains characters that cannot be stored.' });
+    return;
+  }
+
+  // A payment provider refused the request, usually because its credentials
+  // are wrong. The operator needs to know which provider; the customer does
+  // not need the details.
+  const providerType = (err as { type?: unknown }).type;
+  if (typeof providerType === 'string' && providerType.startsWith('Stripe')) {
+    console.error(`Stripe refused a request (${providerType}): ${err.message}`);
+    res.status(502).json({
+      error: 'The payment provider could not process this request. Please try again later.',
+    });
+    return;
+  }
+
   // Log unexpected errors but don't expose details in production
   if (process.env.NODE_ENV !== 'production') {
     console.error('Unexpected error:', err);
