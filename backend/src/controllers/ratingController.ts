@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
 import prisma from '../utils/prisma';
+import { requireOwnedCourse } from '../utils/courseAccess';
 
 export const rateCourse = async (
   req: AuthRequest,
@@ -26,11 +27,7 @@ export const rateCourse = async (
       throw new AppError('Feedback must be a string', 400);
     }
 
-    // Verify course exists
-    const course = await prisma.course.findUnique({ where: { id: courseId } });
-    if (!course) {
-      throw new AppError('Course not found', 404);
-    }
+    await requireOwnedCourse(courseId, String(req.user!._id));
 
     const ratingDoc = await prisma.rating.upsert({
       where: {
@@ -67,6 +64,8 @@ export const getCourseRating = async (
 
     const user = req.user!;
     const { courseId } = req.params;
+
+    await requireOwnedCourse(courseId, String(user._id));
 
     // Get user's own rating
     const userRating = await prisma.rating.findFirst({
@@ -110,6 +109,7 @@ export const getCourseRatings = async (
     }
 
     const { courseId } = req.params;
+    await requireOwnedCourse(courseId, String(req.user!._id));
 
     const ratings = await prisma.rating.findMany({
       where: { courseId },

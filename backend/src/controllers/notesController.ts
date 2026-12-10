@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
 import prisma from '../utils/prisma';
+import { requireOwnedCourse } from '../utils/courseAccess';
 
 export const getNotes = async (
   req: AuthRequest,
@@ -13,6 +14,8 @@ export const getNotes = async (
       res.status(200).json({ success: true, data: { content: '' } });
       return;
     }
+
+    await requireOwnedCourse(req.params.courseId, String(req.user!._id));
 
     const note = await prisma.note.findFirst({
       where: {
@@ -42,6 +45,8 @@ export const saveNotes = async (
     if (typeof content !== 'string') {
       throw new AppError('Content must be a string', 400);
     }
+
+    await requireOwnedCourse(req.params.courseId, String(req.user!._id));
 
     const note = await prisma.note.upsert({
       where: {

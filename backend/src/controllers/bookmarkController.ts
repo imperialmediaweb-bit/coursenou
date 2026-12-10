@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
 import prisma from '../utils/prisma';
+import { requireOwnedCourse } from '../utils/courseAccess';
 
 // In-memory bookmark store for demo users
 const demoBookmarks: any[] = [];
@@ -27,6 +28,8 @@ export const addBookmark = async (
       return;
     }
 
+    await requireOwnedCourse(courseId, String(req.user!._id));
+
     const bookmark = await prisma.bookmark.create({
       data: {
         userId: req.user!._id as string, courseId, topicIndex, subtopicIndex, subtopicTitle, note: note || '',
@@ -49,6 +52,7 @@ export const getBookmarks = async (
       res.status(200).json({ success: true, data: bookmarks });
       return;
     }
+    await requireOwnedCourse(req.params.courseId, String(req.user!._id));
     const bookmarks = await prisma.bookmark.findMany({
       where: { userId: req.user!._id as string, courseId: req.params.courseId },
       orderBy: { createdAt: 'desc' },

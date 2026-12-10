@@ -16,6 +16,7 @@ import { PLAN_LIMITS, isSupportedLanguage, canonicalLanguage } from '../utils/pl
 import { getAiProvider } from '../services/settingsService';
 import { assertWithinBudget } from '../utils/aiBudget';
 import { createDownloadToken, verifyDownloadToken } from '../utils/downloadToken';
+import { requireOwnedCourse } from '../utils/courseAccess';
 
 const generateTopicsSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200),
@@ -457,6 +458,13 @@ export const generateAudio = async (
         'Audio generation is not available on the free plan. Please upgrade.',
         403
       );
+    }
+
+    // Demo courses live in memory, not in the database, so there is no row to
+    // check ownership against.
+    const isDemo = String(user._id) === 'demo-user-id-001' || req.params.id.startsWith('demo-');
+    if (!isDemo) {
+      await requireOwnedCourse(req.params.id, String(user._id));
     }
 
     res.status(200).json({

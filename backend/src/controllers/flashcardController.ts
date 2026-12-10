@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
 import prisma from '../utils/prisma';
+import { requireOwnedCourse } from '../utils/courseAccess';
 import { aiService } from '../services/aiService';
 import { getDemoCourse } from '../utils/demoStore';
 import { getAiProvider } from '../services/settingsService';
@@ -140,6 +141,8 @@ export const getFlashcards = async (
       return;
     }
 
+    await requireOwnedCourse(courseId, String(req.user!._id));
+
     const flashcard = await prisma.flashcard.findFirst({
       where: {
         userId: req.user!._id as string,
@@ -191,6 +194,7 @@ export const updateCard = async (
       return;
     }
 
+    await requireOwnedCourse(courseId, String(req.user!._id));
     const flashcard = await prisma.flashcard.findFirst({ where: { userId: req.user!._id as string, courseId } });
     if (!flashcard) throw new AppError('Flashcards not found', 404);
 

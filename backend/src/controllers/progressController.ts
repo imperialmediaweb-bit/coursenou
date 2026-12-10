@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
 import prisma from '../utils/prisma';
+import { requireOwnedCourse } from '../utils/courseAccess';
 
 export const getProgress = async (
   req: AuthRequest,
@@ -15,6 +16,7 @@ export const getProgress = async (
     }
 
     const user = req.user!;
+    await requireOwnedCourse(req.params.courseId, String(user._id));
 
     const progress = await prisma.courseProgress.findFirst({
       where: {
@@ -70,11 +72,8 @@ export const updateProgress = async (
       throw new AppError('timeSpent must be a non-negative number', 400);
     }
 
-    // Find course to calculate total subtopics count
-    const course = await prisma.course.findUnique({ where: { id: courseId } });
-    if (!course) {
-      throw new AppError('Course not found', 404);
-    }
+    // Also gives the subtopic count the percentage is calculated against.
+    const course = await requireOwnedCourse(courseId, String(user._id));
 
     let totalSubtopics = 0;
     for (const topic of course.topics as any[]) {
